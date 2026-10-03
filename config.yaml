@@ -1,0 +1,43 @@
+# ViewShield experiment configuration (COMP 8157, Team 6).
+# All paths are relative to the repository root; run every command from there.
+
+# Where the BIRD dev set was unpacked (must contain dev.json and dev_databases/).
+bird_dir: "bird/dev"
+
+# BIRD databases used for the Text-to-SQL accuracy experiment.
+databases: [california_schools, superhero]
+
+# TPC-H scale factors generated with DuckDB's tpch extension (used for cost profiling).
+tpch_sf: [1]
+
+# Each entry is one refactoring variant: a list of operators applied in order.
+operators:
+  - [vsplit]
+  - [rename]
+  - [junction]
+  - [lookup_merge]
+  - [vsplit, junction]
+
+# Ollama model tags to evaluate (use qwen2.5-coder:3b on 8 GB RAM machines).
+models: ["qwen2.5-coder:7b"]
+
+# Prompt modes: M0 = refactored tables, M1 = tables + change note, M2 = stable views.
+modes: [M0, M1, M2]
+
+# Engines used for profiling view overhead.
+engines: [sqlite, duckdb]
+
+# Number of BIRD questions sampled per database (deterministic with the seed).
+questions_per_db: 20
+seed: 42
+
+# Per-query execution timeout in seconds.
+timeout_s: 30
+
+# true = only use cached LLM answers (works with Ollama switched off).
+replay: false
+
+# Runtime locations (created automatically).
+data_dir: "data"
+results_db: "data/results.db"
+results_dir: "results"

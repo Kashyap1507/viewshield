@@ -1,0 +1,10 @@
+CLAUDE.md
+.claude/
+.venv/
+__pycache__/
+.pytest_cache/
+data/*.sqlite
+data/*.duckdb
+bird/
+results/*.png
+.DS_Store

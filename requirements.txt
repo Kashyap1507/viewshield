@@ -1,0 +1,8 @@
+duckdb
+sqlglot
+pandas
+matplotlib
+streamlit
+requests
+pyyaml
+pytest
