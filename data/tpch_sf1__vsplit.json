@@ -1,0 +1,476 @@
+{
+  "variant_id": "tpch_sf1__vsplit",
+  "path": "data/tpch_sf1__vsplit.sqlite",
+  "ops": [
+    "vsplit"
+  ],
+  "changes": [
+    {
+      "op": "vsplit",
+      "table": "orders",
+      "new_tables": [
+        "orders_core",
+        "orders_ext"
+      ],
+      "description": "Table orders was split vertically into orders_core (o_orderkey, o_custkey, o_orderstatus, o_totalprice, o_orderdate) and orders_ext (o_orderkey, o_orderpriority, o_clerk, o_shippriority, o_comment); join them on o_orderkey to get the original orders."
+    }
+  ],
+  "views": {
+    "orders": "CREATE VIEW \"orders\" AS\nSELECT \"c\".\"o_orderkey\", \"c\".\"o_custkey\", \"c\".\"o_orderstatus\", \"c\".\"o_totalprice\", \"c\".\"o_orderdate\", \"e\".\"o_orderpriority\", \"e\".\"o_clerk\", \"e\".\"o_shippriority\", \"e\".\"o_comment\"\nFROM \"orders_core\" AS \"c\"\nJOIN \"orders_ext\" AS \"e\" USING (\"o_orderkey\")"
+  },
+  "lossless_ok": null,
+  "base_path": "data/tpch_sf1.sqlite",
+  "orig_schema": {
+    "region": {
+      "cols": [
+        {
+          "name": "r_regionkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "r_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "r_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "r_regionkey"
+      ],
+      "fks": []
+    },
+    "nation": {
+      "cols": [
+        {
+          "name": "n_nationkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "n_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "n_regionkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "n_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "n_nationkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "n_regionkey"
+          ],
+          "ref": "region",
+          "ref_cols": [
+            "r_regionkey"
+          ]
+        }
+      ]
+    },
+    "supplier": {
+      "cols": [
+        {
+          "name": "s_suppkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "s_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "s_address",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "s_nationkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "s_phone",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "s_acctbal",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "s_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "s_suppkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "s_nationkey"
+          ],
+          "ref": "nation",
+          "ref_cols": [
+            "n_nationkey"
+          ]
+        }
+      ]
+    },
+    "customer": {
+      "cols": [
+        {
+          "name": "c_custkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "c_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_address",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_nationkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "c_phone",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_acctbal",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "c_mktsegment",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "c_custkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "c_nationkey"
+          ],
+          "ref": "nation",
+          "ref_cols": [
+            "n_nationkey"
+          ]
+        }
+      ]
+    },
+    "part": {
+      "cols": [
+        {
+          "name": "p_partkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "p_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_mfgr",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_brand",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_type",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_size",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "p_container",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_retailprice",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "p_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "p_partkey"
+      ],
+      "fks": []
+    },
+    "partsupp": {
+      "cols": [
+        {
+          "name": "ps_partkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "ps_suppkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "ps_availqty",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "ps_supplycost",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "ps_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "ps_partkey",
+        "ps_suppkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "ps_suppkey"
+          ],
+          "ref": "supplier",
+          "ref_cols": [
+            "s_suppkey"
+          ]
+        },
+        {
+          "cols": [
+            "ps_partkey"
+          ],
+          "ref": "part",
+          "ref_cols": [
+            "p_partkey"
+          ]
+        }
+      ]
+    },
+    "orders": {
+      "cols": [
+        {
+          "name": "o_orderkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "o_custkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "o_orderstatus",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "o_totalprice",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "o_orderdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "o_orderpriority",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "o_clerk",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "o_shippriority",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "o_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "o_orderkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "o_custkey"
+          ],
+          "ref": "customer",
+          "ref_cols": [
+            "c_custkey"
+          ]
+        }
+      ]
+    },
+    "lineitem": {
+      "cols": [
+        {
+          "name": "l_orderkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_partkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_suppkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_linenumber",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_quantity",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_extendedprice",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_discount",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_tax",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_returnflag",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_linestatus",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_shipdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "l_commitdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "l_receiptdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "l_shipinstruct",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_shipmode",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "l_orderkey",
+        "l_linenumber"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "l_partkey",
+            "l_suppkey"
+          ],
+          "ref": "partsupp",
+          "ref_cols": [
+            "ps_partkey",
+            "ps_suppkey"
+          ]
+        },
+        {
+          "cols": [
+            "l_orderkey"
+          ],
+          "ref": "orders",
+          "ref_cols": [
+            "o_orderkey"
+          ]
+        }
+      ]
+    }
+  }
+}

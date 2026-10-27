@@ -1,0 +1,477 @@
+{
+  "variant_id": "tpch_sf1__lookup_merge",
+  "path": "data/tpch_sf1__lookup_merge.sqlite",
+  "ops": [
+    "lookup_merge"
+  ],
+  "changes": [
+    {
+      "op": "lookup_merge",
+      "table": "orders",
+      "new_tables": [
+        "lineitem_wide",
+        "orders_unreferenced"
+      ],
+      "description": "Lookup table orders was merged into lineitem, giving lineitem_wide (the orders columns o_custkey, o_orderstatus, o_totalprice, o_orderdate, o_orderpriority, o_clerk, o_shippriority, o_comment are stored next to l_orderkey); orders rows not referenced by any lineitem row are in orders_unreferenced."
+    }
+  ],
+  "views": {
+    "orders": "CREATE VIEW \"orders\" AS\nSELECT DISTINCT \"l_orderkey\" AS \"o_orderkey\", \"o_custkey\" AS \"o_custkey\", \"o_orderstatus\" AS \"o_orderstatus\", \"o_totalprice\" AS \"o_totalprice\", \"o_orderdate\" AS \"o_orderdate\", \"o_orderpriority\" AS \"o_orderpriority\", \"o_clerk\" AS \"o_clerk\", \"o_shippriority\" AS \"o_shippriority\", \"o_comment\" AS \"o_comment\"\nFROM \"lineitem_wide\"\nWHERE \"l_orderkey\" IS NOT NULL\nUNION\nSELECT \"o_orderkey\", \"o_custkey\", \"o_orderstatus\", \"o_totalprice\", \"o_orderdate\", \"o_orderpriority\", \"o_clerk\", \"o_shippriority\", \"o_comment\"\nFROM \"orders_unreferenced\"",
+    "lineitem": "CREATE VIEW \"lineitem\" AS\nSELECT \"l_orderkey\", \"l_partkey\", \"l_suppkey\", \"l_linenumber\", \"l_quantity\", \"l_extendedprice\", \"l_discount\", \"l_tax\", \"l_returnflag\", \"l_linestatus\", \"l_shipdate\", \"l_commitdate\", \"l_receiptdate\", \"l_shipinstruct\", \"l_shipmode\", \"l_comment\"\nFROM \"lineitem_wide\""
+  },
+  "lossless_ok": null,
+  "base_path": "data/tpch_sf1.sqlite",
+  "orig_schema": {
+    "region": {
+      "cols": [
+        {
+          "name": "r_regionkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "r_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "r_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "r_regionkey"
+      ],
+      "fks": []
+    },
+    "nation": {
+      "cols": [
+        {
+          "name": "n_nationkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "n_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "n_regionkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "n_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "n_nationkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "n_regionkey"
+          ],
+          "ref": "region",
+          "ref_cols": [
+            "r_regionkey"
+          ]
+        }
+      ]
+    },
+    "supplier": {
+      "cols": [
+        {
+          "name": "s_suppkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "s_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "s_address",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "s_nationkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "s_phone",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "s_acctbal",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "s_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "s_suppkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "s_nationkey"
+          ],
+          "ref": "nation",
+          "ref_cols": [
+            "n_nationkey"
+          ]
+        }
+      ]
+    },
+    "customer": {
+      "cols": [
+        {
+          "name": "c_custkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "c_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_address",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_nationkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "c_phone",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_acctbal",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "c_mktsegment",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "c_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "c_custkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "c_nationkey"
+          ],
+          "ref": "nation",
+          "ref_cols": [
+            "n_nationkey"
+          ]
+        }
+      ]
+    },
+    "part": {
+      "cols": [
+        {
+          "name": "p_partkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "p_name",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_mfgr",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_brand",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_type",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_size",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "p_container",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "p_retailprice",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "p_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "p_partkey"
+      ],
+      "fks": []
+    },
+    "partsupp": {
+      "cols": [
+        {
+          "name": "ps_partkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "ps_suppkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "ps_availqty",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "ps_supplycost",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "ps_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "ps_partkey",
+        "ps_suppkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "ps_suppkey"
+          ],
+          "ref": "supplier",
+          "ref_cols": [
+            "s_suppkey"
+          ]
+        },
+        {
+          "cols": [
+            "ps_partkey"
+          ],
+          "ref": "part",
+          "ref_cols": [
+            "p_partkey"
+          ]
+        }
+      ]
+    },
+    "orders": {
+      "cols": [
+        {
+          "name": "o_orderkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "o_custkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "o_orderstatus",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "o_totalprice",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "o_orderdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "o_orderpriority",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "o_clerk",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "o_shippriority",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "o_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "o_orderkey"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "o_custkey"
+          ],
+          "ref": "customer",
+          "ref_cols": [
+            "c_custkey"
+          ]
+        }
+      ]
+    },
+    "lineitem": {
+      "cols": [
+        {
+          "name": "l_orderkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_partkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_suppkey",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_linenumber",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "l_quantity",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_extendedprice",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_discount",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_tax",
+          "type": "REAL",
+          "notnull": true
+        },
+        {
+          "name": "l_returnflag",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_linestatus",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_shipdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "l_commitdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "l_receiptdate",
+          "type": "DATE",
+          "notnull": true
+        },
+        {
+          "name": "l_shipinstruct",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_shipmode",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "l_comment",
+          "type": "TEXT",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "l_orderkey",
+        "l_linenumber"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "l_partkey",
+            "l_suppkey"
+          ],
+          "ref": "partsupp",
+          "ref_cols": [
+            "ps_partkey",
+            "ps_suppkey"
+          ]
+        },
+        {
+          "cols": [
+            "l_orderkey"
+          ],
+          "ref": "orders",
+          "ref_cols": [
+            "o_orderkey"
+          ]
+        }
+      ]
+    }
+  }
+}
