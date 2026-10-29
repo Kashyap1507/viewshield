@@ -186,7 +186,7 @@ def _sqlite_tables(path: str) -> list[str]:
         con.close()
 
 
-def load_bird_db(name, bird_dir, out_dir="data") -> dict:
+def load_bird_db(name, bird_dir, out_dir="data", force=False) -> dict:
     """Copy one BIRD dev database into ``out_dir`` and build a DuckDB copy of it.
 
     The SQLite file is copied byte for byte (it is the ground truth for gold queries).
@@ -194,6 +194,10 @@ def load_bird_db(name, bird_dir, out_dir="data") -> dict:
     sometimes hold values that do not match their declared type (e.g. text in an
     INTEGER column); only if that raises a type error do we retry with
     ``SET sqlite_all_varchar=true``, which reads every column as VARCHAR.
+
+    Existing copies are reused when they are still up to date (same size as the source,
+    SQLite copy newer than the source, DuckDB copy newer than the SQLite copy), so
+    re-running ``python run.py load`` is cheap; ``force=True`` always rebuilds.
 
     Returns ``{"sqlite": path, "duckdb": path}``.
     """
@@ -203,6 +207,11 @@ def load_bird_db(name, bird_dir, out_dir="data") -> dict:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     lite_path, duck_path = out / f"{name}.sqlite", out / f"{name}.duckdb"
+    if (not force and lite_path.exists() and duck_path.exists()
+            and lite_path.stat().st_size == src.stat().st_size
+            and lite_path.stat().st_mtime >= src.stat().st_mtime
+            and duck_path.stat().st_mtime >= lite_path.stat().st_mtime):
+        return {"sqlite": str(lite_path), "duckdb": str(duck_path)}
     shutil.copyfile(src, lite_path)
 
     # Build the DuckDB copy from scratch each time so it always mirrors the SQLite copy.
@@ -223,8 +232,13 @@ def load_bird_db(name, bird_dir, out_dir="data") -> dict:
                 con.execute(f"CREATE TABLE {_q(t)} AS SELECT * FROM lite.{_q(t)}")
                 con.execute("SET sqlite_all_varchar=false")
         con.execute("DETACH lite")
-    finally:
+    except Exception:
+        # Never leave a half-built copy behind: the reuse check above would accept it.
         con.close()
+        duck_path.unlink(missing_ok=True)
+        raise
+    finally:
+        con.close()  # closing twice is harmless in DuckDB
     return {"sqlite": str(lite_path), "duckdb": str(duck_path)}
 
 
