@@ -75,6 +75,24 @@ def test_profile_variant_writes_rows(tpch, tmp_path):
     con.close()
 
 
+def test_profile_variant_resumes(tpch, tmp_path):
+    """A second profile_variant call measures nothing; force=True measures again."""
+    results = tmp_path / "results.db"
+    sqlite3.connect(results).executescript((ROOT / "schema.sql").read_text())
+    v = build_variant(tpch["sqlite"], ["vsplit"], str(tmp_path / "v.sqlite"))
+    queries = [q for q in tpch_queries() if q[0] == 3]
+    args = ({"sqlite": tpch["sqlite"]}, v, queries, ["sqlite"])
+    assert profile_variant(*args, results_db=str(results), repeat=1) == 2
+    assert profile_variant(*args, results_db=str(results), repeat=1) == 0  # resumed
+    # Simulate an interruption: drop the view row only -> only that row is redone.
+    with sqlite3.connect(results) as con:
+        con.execute("DELETE FROM cost_run WHERE path = 'view'")
+    assert profile_variant(*args, results_db=str(results), repeat=1) == 1
+    assert profile_variant(*args, results_db=str(results), repeat=1, force=True) == 2
+    n = sqlite3.connect(results).execute("SELECT COUNT(*) FROM cost_run").fetchone()[0]
+    assert n == 2  # force replaced the rows instead of duplicating them
+
+
 def _fake_results(path: Path):
     """Create a tiny results.db with runs and cost rows for two variants."""
     con = sqlite3.connect(path)

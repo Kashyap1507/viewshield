@@ -20,8 +20,10 @@ Fairness rules
 * Only queries that read at least one replaced table are profiled for a variant: the
   others execute byte-identical plans on both paths and would only add noise and hours
   of runtime on SQLite at sf=1. (``only_affected=False`` profiles all 22.)
-* Base-path timings are memoised per (database, engine, query) within one process,
-  because they do not depend on the variant.
+* Base-path timings are memoised per (database, engine, query) - in memory within one
+  process and in results.db across runs - because they do not depend on the variant.
+* Resumable: rows already in cost_run are not measured again (``force=True`` /
+  ``python run.py profile --force`` re-measures).
 """
 
 from __future__ import annotations
@@ -191,8 +193,29 @@ def _tables_read(sql: str) -> set:
     return {t.name.lower() for t in sqlglot.parse_one(sql, read="duckdb").find_all(exp.Table)}
 
 
+def _stored_base(con, base_sqlite, engine, qid, variant_id):
+    """Look up a base-path measurement already stored for ANOTHER variant of the same
+    original database (the base path does not depend on the variant).
+
+    Returns a profile_query-shaped dict, or None when nothing is stored yet. The join
+    goes through variant -> database, so it only matches rows whose variant was built
+    from ``base_sqlite``; a results.db without those rows simply never matches.
+    """
+    row = con.execute(
+        "SELECT c.median_ms, c.join_count, c.plan_text FROM cost_run c "
+        "JOIN variant v ON v.variant_id = c.variant_id "
+        "JOIN database d ON d.name = v.db "
+        "WHERE d.sqlite_path = ? AND c.engine = ? AND c.query_id = ? "
+        "AND c.path = 'base' AND c.variant_id <> ? LIMIT 1",
+        (base_sqlite, engine, qid, variant_id)).fetchone()
+    if row is None:
+        return None
+    return {"median_ms": row[0], "join_count": row[1], "plan_text": row[2],
+            "status": "OK" if row[0] is not None else "STORED_FAILURE"}
+
+
 def profile_variant(base_db, variant, queries, engines, results_db="data/results.db",
-                    repeat=5, timeout_s=30, only_affected=True) -> int:
+                    repeat=5, timeout_s=30, only_affected=True, force=False) -> int:
     """Profile ``queries`` on base tables vs. the variant's views and store cost_run rows.
 
     Args:
@@ -201,16 +224,44 @@ def profile_variant(base_db, variant, queries, engines, results_db="data/results
         variant:  variant dict from ``build_variant`` / ``load_variant``.
         queries:  ``[(query_id, duckdb_sql), ...]``, e.g. from ``tpch_queries()``.
         engines:  subset of ``["sqlite", "duckdb"]``.
+        force:    re-measure everything (delete this variant's rows first).
 
-    Existing cost_run rows of this variant are replaced, so re-running is safe.
-    Returns the number of rows written (one per query x engine x path).
+    Resumable: by default every (engine, query, path) that already has a cost_run row
+    for this variant is skipped, so a rerun - or a run continuing after an interruption
+    - only measures what is missing. Base-path timings are also reused from other
+    variants of the same database (stored in results.db, so this works across runs).
+    ``python run.py refactor`` deletes a variant's cost_run rows when it rebuilds the
+    variant, so stale timings never survive a rebuild.
+
+    Returns the number of rows written (one per query x engine x path measured now).
     """
     base_sqlite = base_db["sqlite"] if isinstance(base_db, dict) else str(base_db)
+    vid = variant["variant_id"]
     replaced = {t.lower() for t in variant["views"]}
     todo = [(qid, q) for qid, q in queries if not only_affected or _tables_read(q) & replaced]
 
+    con = sqlite3.connect(results_db)
+    if force:
+        with con:
+            con.execute("DELETE FROM cost_run WHERE variant_id = ?", (vid,))
+        done = set()
+    else:
+        # Rows already measured for this variant: (engine, query_id, path).
+        done = set(con.execute("SELECT engine, query_id, path FROM cost_run "
+                               "WHERE variant_id = ?", (vid,)).fetchall())
+    pending = {e: [(qid, q) for qid, q in todo
+                   if (e, qid, "base") not in done or (e, qid, "view") not in done]
+               for e in engines}
+    if not any(pending.values()):
+        con.close()
+        print(f"  {vid}: all {len(todo) * len(engines) * 2} cost rows present - skipped "
+              f"(use --force to re-measure)", flush=True)
+        return 0
+
     paths = {}
     for engine in engines:
+        if not pending[engine]:
+            continue  # nothing to measure -> do not even build the DuckDB copies
         if engine == "sqlite":
             paths[engine] = {"base": base_sqlite, "view": variant["path"]}
         else:
@@ -218,18 +269,21 @@ def profile_variant(base_db, variant, queries, engines, results_db="data/results
             paths[engine] = {"base": ensure_duckdb(base_sqlite),
                              "view": ensure_duckdb(variant["path"], variant["views"])}
 
-    con = sqlite3.connect(results_db)
-    with con:
-        con.execute("DELETE FROM cost_run WHERE variant_id = ?", (variant["variant_id"],))
     written = 0
     for engine in engines:
-        for qid, q in todo:
+        for qid, q in pending[engine]:
             sql = to_engine_sql(q, engine)
             for path in ("base", "view"):
+                if (engine, qid, path) in done:
+                    continue  # measured in an earlier run
                 db = paths[engine][path]
                 key = (str(Path(db).resolve()), engine, sql)
+                stored = None if (force or path != "base") else _stored_base(
+                    con, base_sqlite, engine, qid, vid)
                 if path == "base" and key in _BASE_CACHE:
                     r = _BASE_CACHE[key]
+                elif stored is not None:
+                    r = stored
                 else:
                     r = profile_query(db, sql, engine, repeat=repeat, timeout_s=timeout_s)
                     if path == "base":
@@ -238,10 +292,11 @@ def profile_variant(base_db, variant, queries, engines, results_db="data/results
                     con.execute(
                         "INSERT INTO cost_run (variant_id, engine, query_id, path, median_ms, "
                         "join_count, plan_text) VALUES (?,?,?,?,?,?,?)",
-                        (variant["variant_id"], engine, qid, path, r["median_ms"],
+                        (vid, engine, qid, path, r["median_ms"],
                          r["join_count"], r["plan_text"]))
                 written += 1
                 ms = f"{r['median_ms']:.1f} ms" if r["median_ms"] is not None else r["status"]
-                print(f"  {variant['variant_id']} {engine} Q{qid:02d} {path}: {ms}")
+                # flush=True so progress shows up even when stdout goes to a log file.
+                print(f"  {vid} {engine} Q{qid:02d} {path}: {ms}", flush=True)
     con.close()
     return written
