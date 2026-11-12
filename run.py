@@ -72,6 +72,20 @@ def variant_id_for(db: str, ops: list[str]) -> str:
     return f"{db}__{'+'.join(ops)}"
 
 
+def variant_is_fresh(out_path: str, base_path: str) -> bool:
+    """True if a previously built variant can be reused instead of rebuilt.
+
+    The variant's SQLite file and its JSON metadata (written last by build_variant)
+    must both exist and be newer than the original database. build_variant deletes
+    both files before it starts and removes the SQLite file on failure, so a
+    half-built variant never passes this test.
+    """
+    db, meta, base = Path(out_path), Path(out_path).with_suffix(".json"), Path(base_path)
+    if not (db.exists() and meta.exists() and base.exists()):
+        return False
+    return min(db.stat().st_mtime, meta.stat().st_mtime) >= base.stat().st_mtime
+
+
 # --------------------------------------------------------------------------------------
 # Sub-command handlers
 # --------------------------------------------------------------------------------------
@@ -111,7 +125,8 @@ def cmd_load(args, cfg):
         return
     loaded = []
     for name in cfg.get("databases", []):
-        paths = load_bird_db(name, str(bird_dir), out_dir=data_dir)
+        # Reuses existing copies unless --force (see load_bird_db).
+        paths = load_bird_db(name, str(bird_dir), out_dir=data_dir, force=args.force)
         with con:
             con.execute(
                 "INSERT OR REPLACE INTO database VALUES (?,?,?,?)",
@@ -135,7 +150,12 @@ def cmd_load(args, cfg):
 
 
 def cmd_refactor(args, cfg):
-    """Build one refactored variant per (database, operator list) and store its views."""
+    """Build one refactored variant per (database, operator list) and store its views.
+
+    Variants that are already built (same ops, files newer than the original database)
+    are skipped, because rebuilding a 1.3 GB TPC-H copy is slow and would also force
+    the profiler to rebuild its DuckDB copies. ``--force`` rebuilds everything.
+    """
     from karthick.refactor import build_variant
 
     con = connect_results(cfg)
@@ -146,6 +166,12 @@ def cmd_refactor(args, cfg):
         for ops in cfg.get("operators", []):
             vid = variant_id_for(db, ops)
             out_path = str(Path(cfg["data_dir"]) / f"{vid}.sqlite")
+            known = con.execute("SELECT ops FROM variant WHERE variant_id = ?",
+                                (vid,)).fetchone()
+            if (not args.force and known and json.loads(known[0]) == list(ops)
+                    and variant_is_fresh(out_path, base_path)):
+                print(f"SKIP {vid}: already built (use --force to rebuild)")
+                continue
             try:
                 variant = build_variant(base_path, ops, out_path)
             except ValueError as exc:
@@ -155,6 +181,9 @@ def cmd_refactor(args, cfg):
                 continue
             with con:
                 con.execute("DELETE FROM view_def WHERE variant_id = ?", (vid,))
+                # Timings measured on the old file are stale now; the profiler's resume
+                # logic would otherwise keep them.
+                con.execute("DELETE FROM cost_run WHERE variant_id = ?", (vid,))
                 con.execute(
                     "INSERT OR REPLACE INTO variant VALUES (?,?,?,?,?,?)",
                     (vid, db, json.dumps(ops), variant["path"], None,
@@ -169,16 +198,25 @@ def cmd_refactor(args, cfg):
 
 
 def cmd_check(args, cfg):
-    """Run the losslessness checker on every variant and store the verdict."""
+    """Run the losslessness checker on every variant and store the verdict.
+
+    Variants that already have a verdict are skipped (``refactor`` resets the verdict to
+    NULL whenever it rebuilds a variant); ``--force`` re-checks all of them.
+    """
     from karthick.checker import check_lossless
 
     con = connect_results(cfg)
     rows = con.execute(
-        "SELECT v.variant_id, d.sqlite_path, v.path FROM variant v "
+        "SELECT v.variant_id, d.sqlite_path, v.path, v.lossless_ok FROM variant v "
         "JOIN database d ON d.name = v.db ORDER BY v.variant_id"
     ).fetchall()
     failures = 0
-    for vid, base_path, var_path in rows:
+    for vid, base_path, var_path, verdict in rows:
+        if verdict is not None and not args.force:
+            # A stored failure still counts, so the exit code stays meaningful.
+            failures += not verdict
+            print(f"{'OK  ' if verdict else 'FAIL'} {vid} (already checked; --force to redo)")
+            continue
         res = check_lossless(base_path, var_path)
         with con:
             con.execute("UPDATE variant SET lossless_ok = ? WHERE variant_id = ?",
@@ -250,6 +288,7 @@ def cmd_profile(args, cfg):
             {"sqlite": base_sqlite, "duckdb": base_duck}, load_variant(var_path), queries,
             cfg.get("engines", ["sqlite", "duckdb"]),
             results_db=cfg["results_db"], timeout_s=cfg.get("timeout_s", 30),
+            force=args.force,  # default: resume, only measure missing cost_run rows
         )
         print(f"Profiled {vid}: {n} cost_run rows")
 
@@ -272,11 +311,17 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     sub.add_parser("init", help="create data/results.db").set_defaults(func=cmd_init)
-    sub.add_parser("load", help="generate TPC-H and copy BIRD").set_defaults(func=cmd_load)
-    sub.add_parser("refactor", help="build variants + views").set_defaults(func=cmd_refactor)
-    sub.add_parser("check", help="verify losslessness").set_defaults(func=cmd_check)
+    # These four stages skip work that is already done; --force redoes it.
+    for name, helptext, func in (
+            ("load", "generate TPC-H and copy BIRD", cmd_load),
+            ("refactor", "build variants + views", cmd_refactor),
+            ("check", "verify losslessness", cmd_check),
+            ("profile", "profile view overhead", cmd_profile)):
+        sp = sub.add_parser(name, help=helptext)
+        sp.add_argument("--force", action="store_true",
+                        help="redo the work even if results already exist")
+        sp.set_defaults(func=func)
     sub.add_parser("run", help="run the LLM experiment").set_defaults(func=cmd_run)
-    sub.add_parser("profile", help="profile view overhead").set_defaults(func=cmd_profile)
     sub.add_parser("report", help="charts + CSV exports").set_defaults(func=cmd_report)
 
     ask = sub.add_parser("ask", help="ask one question in all three modes")
