@@ -1,0 +1,1 @@
+run_id,variant_id,q_id,model,mode,prompt_hash,gen_sql,status,correct,latency_ms,db,ops
