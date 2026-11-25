@@ -76,6 +76,20 @@ pytest -q                            # unit tests
 
 Set `replay: true` in `config.yaml`, or pass `ask --replay`, to answer only from the LLM cache.
 
+### Re-running is cheap (resume)
+
+Every stage skips work that is already done, so you can re-run the whole chain at any time and stop it (Ctrl+C) whenever you like. The next run continues where the last one stopped.
+
+| Stage | Skips when | Redo with |
+|-------|------------|-----------|
+| `load` | the TPC-H / BIRD copies already exist and are up to date | `load --force` (BIRD), or delete `data/tpch_sf*.*` |
+| `refactor` | the variant's `.sqlite` + `.json` exist and are newer than the original database | `refactor --force` |
+| `check` | the variant already has a lossless verdict | `check --force` |
+| `profile` | a `cost_run` row already exists for that (variant, engine, query, base/view) | `profile --force` |
+| `run` | a `run` row already exists for that (variant, question, model, mode) | delete rows from `run` |
+
+Rebuilding a variant with `refactor --force` deletes that variant's old `cost_run` rows, so the profiler measures it again automatically. Base-table timings don't depend on the variant, so they are measured once per database and engine and reused for every variant.
+
 ## Interface contract
 
 ### `karthick/loader.py`
