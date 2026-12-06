@@ -1,0 +1,513 @@
+{
+  "variant_id": "california_schools__rename",
+  "path": "data/california_schools__rename.sqlite",
+  "ops": [
+    "rename"
+  ],
+  "changes": [
+    {
+      "op": "rename",
+      "table": "schools",
+      "new_tables": [
+        "schl"
+      ],
+      "description": "Table schools was renamed to schl and its columns were renamed (CDSCode -> cdsc, NCESDist -> ncsd, NCESSchool -> ncss, StatusType -> stts_typ, County -> cnty, District -> dstr, School -> schl, Street -> strt, StreetAbr -> strt_abr, City -> cty, Zip -> zip, State -> stt, MailStreet -> ml_strt, MailStrAbr -> ml_str_abr, MailCity -> ml_cty, MailZip -> ml_zip, MailState -> ml_stt, Phone -> phn, Ext -> ext, Website -> wbst, OpenDate -> opn_dt, ClosedDate -> clsd_dt, Charter -> chrt, CharterNum -> chrt_num, FundingType -> fndn_typ, DOC -> doc, DOCType -> dcty, SOC -> soc, SOCType -> scty, EdOpsCode -> ed_ops_cd, EdOpsName -> ed_ops_nm, EILCode -> elcd, EILName -> elnm, GSoffered -> gsff, GSserved -> gssr, Virtual -> vrtl, Magnet -> mgnt, Latitude -> lttd, Longitude -> lngt, AdmFName1 -> adm_fnm1, AdmLName1 -> adm_lnm1, AdmEmail1 -> adm_eml1, AdmFName2 -> adm_fnm2, AdmLName2 -> adm_lnm2, AdmEmail2 -> adm_eml2, AdmFName3 -> adm_fnm3, AdmLName3 -> adm_lnm3, AdmEmail3 -> adm_eml3, LastUpdate -> lst_updt)."
+    }
+  ],
+  "views": {
+    "schools": "CREATE VIEW \"schools\" AS\nSELECT \"cdsc\" AS \"CDSCode\", \"ncsd\" AS \"NCESDist\", \"ncss\" AS \"NCESSchool\", \"stts_typ\" AS \"StatusType\", \"cnty\" AS \"County\", \"dstr\" AS \"District\", \"schl\" AS \"School\", \"strt\" AS \"Street\", \"strt_abr\" AS \"StreetAbr\", \"cty\" AS \"City\", \"zip\" AS \"Zip\", \"stt\" AS \"State\", \"ml_strt\" AS \"MailStreet\", \"ml_str_abr\" AS \"MailStrAbr\", \"ml_cty\" AS \"MailCity\", \"ml_zip\" AS \"MailZip\", \"ml_stt\" AS \"MailState\", \"phn\" AS \"Phone\", \"ext\" AS \"Ext\", \"wbst\" AS \"Website\", \"opn_dt\" AS \"OpenDate\", \"clsd_dt\" AS \"ClosedDate\", \"chrt\" AS \"Charter\", \"chrt_num\" AS \"CharterNum\", \"fndn_typ\" AS \"FundingType\", \"doc\" AS \"DOC\", \"dcty\" AS \"DOCType\", \"soc\" AS \"SOC\", \"scty\" AS \"SOCType\", \"ed_ops_cd\" AS \"EdOpsCode\", \"ed_ops_nm\" AS \"EdOpsName\", \"elcd\" AS \"EILCode\", \"elnm\" AS \"EILName\", \"gsff\" AS \"GSoffered\", \"gssr\" AS \"GSserved\", \"vrtl\" AS \"Virtual\", \"mgnt\" AS \"Magnet\", \"lttd\" AS \"Latitude\", \"lngt\" AS \"Longitude\", \"adm_fnm1\" AS \"AdmFName1\", \"adm_lnm1\" AS \"AdmLName1\", \"adm_eml1\" AS \"AdmEmail1\", \"adm_fnm2\" AS \"AdmFName2\", \"adm_lnm2\" AS \"AdmLName2\", \"adm_eml2\" AS \"AdmEmail2\", \"adm_fnm3\" AS \"AdmFName3\", \"adm_lnm3\" AS \"AdmLName3\", \"adm_eml3\" AS \"AdmEmail3\", \"lst_updt\" AS \"LastUpdate\"\nFROM \"schl\""
+  },
+  "lossless_ok": null,
+  "base_path": "data/california_schools.sqlite",
+  "orig_schema": {
+    "frpm": {
+      "cols": [
+        {
+          "name": "CDSCode",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "Academic Year",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "County Code",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "District Code",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "School Code",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "County Name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "District Name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "School Name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "District Type",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "School Type",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Educational Option Type",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "NSLP Provision Status",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Charter School (Y/N)",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "Charter School Number",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Charter Funding Type",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "IRC",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "Low Grade",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "High Grade",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Enrollment (K-12)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Free Meal Count (K-12)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Percent (%) Eligible Free (K-12)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "FRPM Count (K-12)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Percent (%) Eligible FRPM (K-12)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Enrollment (Ages 5-17)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Free Meal Count (Ages 5-17)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Percent (%) Eligible Free (Ages 5-17)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "FRPM Count (Ages 5-17)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Percent (%) Eligible FRPM (Ages 5-17)",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "2013-14 CALPADS Fall 1 Certification Status",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "CDSCode"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "CDSCode"
+          ],
+          "ref": "schools",
+          "ref_cols": [
+            "CDSCode"
+          ]
+        }
+      ]
+    },
+    "satscores": {
+      "cols": [
+        {
+          "name": "cds",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "rtype",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "sname",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "dname",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "cname",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "enroll12",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "NumTstTakr",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "AvgScrRead",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "AvgScrMath",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "AvgScrWrite",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "NumGE1500",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "cds"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "cds"
+          ],
+          "ref": "schools",
+          "ref_cols": [
+            "CDSCode"
+          ]
+        }
+      ]
+    },
+    "schools": {
+      "cols": [
+        {
+          "name": "CDSCode",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "NCESDist",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "NCESSchool",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "StatusType",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "County",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "District",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "School",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Street",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "StreetAbr",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "City",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Zip",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "State",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "MailStreet",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "MailStrAbr",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "MailCity",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "MailZip",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "MailState",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Phone",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Ext",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Website",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "OpenDate",
+          "type": "DATE",
+          "notnull": false
+        },
+        {
+          "name": "ClosedDate",
+          "type": "DATE",
+          "notnull": false
+        },
+        {
+          "name": "Charter",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "CharterNum",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "FundingType",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "DOC",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "DOCType",
+          "type": "TEXT",
+          "notnull": true
+        },
+        {
+          "name": "SOC",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "SOCType",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "EdOpsCode",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "EdOpsName",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "EILCode",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "EILName",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "GSoffered",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "GSserved",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Virtual",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "Magnet",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "Latitude",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "Longitude",
+          "type": "REAL",
+          "notnull": false
+        },
+        {
+          "name": "AdmFName1",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmLName1",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmEmail1",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmFName2",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmLName2",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmEmail2",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmFName3",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmLName3",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "AdmEmail3",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "LastUpdate",
+          "type": "DATE",
+          "notnull": true
+        }
+      ],
+      "pk": [
+        "CDSCode"
+      ],
+      "fks": []
+    }
+  }
+}

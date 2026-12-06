@@ -1,0 +1,368 @@
+{
+  "variant_id": "superhero__vsplit+junction",
+  "path": "data/superhero__vsplit+junction.sqlite",
+  "ops": [
+    "vsplit",
+    "junction"
+  ],
+  "changes": [
+    {
+      "op": "vsplit",
+      "table": "superhero",
+      "new_tables": [
+        "superhero_core",
+        "superhero_ext"
+      ],
+      "description": "Table superhero was split vertically into superhero_core (id, superhero_name, full_name, gender_id, eye_colour_id, hair_colour_id, skin_colour_id) and superhero_ext (id, race_id, publisher_id, alignment_id, height_cm, weight_kg); join them on id to get the original superhero."
+    },
+    {
+      "op": "junction",
+      "table": "superhero_ext",
+      "new_tables": [
+        "superhero_ext_core",
+        "superhero_ext_race"
+      ],
+      "description": "Column race_id of table superhero_ext was moved into a separate table superhero_ext_race(id, race_id) that only has rows where race_id is not NULL; the remaining columns of superhero_ext are in superhero_ext_core; LEFT JOIN superhero_ext_core with superhero_ext_race on id to get the original superhero_ext."
+    }
+  ],
+  "views": {
+    "superhero": "CREATE VIEW \"superhero\" AS\nSELECT\n  \"c\".\"id\",\n  \"c\".\"superhero_name\",\n  \"c\".\"full_name\",\n  \"c\".\"gender_id\",\n  \"c\".\"eye_colour_id\",\n  \"c\".\"hair_colour_id\",\n  \"c\".\"skin_colour_id\",\n  \"e\".\"race_id\",\n  \"e\".\"publisher_id\",\n  \"e\".\"alignment_id\",\n  \"e\".\"height_cm\",\n  \"e\".\"weight_kg\"\nFROM \"superhero_core\" AS \"c\"\nJOIN (\n  SELECT\n    \"c\".\"id\",\n    \"f\".\"race_id\",\n    \"c\".\"publisher_id\",\n    \"c\".\"alignment_id\",\n    \"c\".\"height_cm\",\n    \"c\".\"weight_kg\"\n  FROM \"superhero_ext_core\" AS \"c\"\n  LEFT JOIN \"superhero_ext_race\" AS \"f\"\n    USING (\"id\")\n) AS \"e\"\n  USING (\"id\")"
+  },
+  "lossless_ok": null,
+  "base_path": "data/superhero.sqlite",
+  "orig_schema": {
+    "alignment": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "alignment",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "attribute": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "attribute_name",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "colour": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "colour",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "gender": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "gender",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "publisher": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "publisher_name",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "race": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "race",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "superhero": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "superhero_name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "full_name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "gender_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "eye_colour_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "hair_colour_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "skin_colour_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "race_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "publisher_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "alignment_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "height_cm",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "weight_kg",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "skin_colour_id"
+          ],
+          "ref": "colour",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "race_id"
+          ],
+          "ref": "race",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "publisher_id"
+          ],
+          "ref": "publisher",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "hair_colour_id"
+          ],
+          "ref": "colour",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "gender_id"
+          ],
+          "ref": "gender",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "eye_colour_id"
+          ],
+          "ref": "colour",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "alignment_id"
+          ],
+          "ref": "alignment",
+          "ref_cols": [
+            "id"
+          ]
+        }
+      ]
+    },
+    "hero_attribute": {
+      "cols": [
+        {
+          "name": "hero_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "attribute_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "attribute_value",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [],
+      "fks": [
+        {
+          "cols": [
+            "hero_id"
+          ],
+          "ref": "superhero",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "attribute_id"
+          ],
+          "ref": "attribute",
+          "ref_cols": [
+            "id"
+          ]
+        }
+      ]
+    },
+    "superpower": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "power_name",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "hero_power": {
+      "cols": [
+        {
+          "name": "hero_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "power_id",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [],
+      "fks": [
+        {
+          "cols": [
+            "power_id"
+          ],
+          "ref": "superpower",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "hero_id"
+          ],
+          "ref": "superhero",
+          "ref_cols": [
+            "id"
+          ]
+        }
+      ]
+    }
+  }
+}

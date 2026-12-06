@@ -1,0 +1,357 @@
+{
+  "variant_id": "superhero__rename",
+  "path": "data/superhero__rename.sqlite",
+  "ops": [
+    "rename"
+  ],
+  "changes": [
+    {
+      "op": "rename",
+      "table": "hero_power",
+      "new_tables": [
+        "hr_pwr"
+      ],
+      "description": "Table hero_power was renamed to hr_pwr and its columns were renamed (hero_id -> hr_id, power_id -> pwr_id)."
+    }
+  ],
+  "views": {
+    "hero_power": "CREATE VIEW \"hero_power\" AS\nSELECT \"hr_id\" AS \"hero_id\", \"pwr_id\" AS \"power_id\"\nFROM \"hr_pwr\""
+  },
+  "lossless_ok": null,
+  "base_path": "data/superhero.sqlite",
+  "orig_schema": {
+    "alignment": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "alignment",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "attribute": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "attribute_name",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "colour": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "colour",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "gender": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "gender",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "publisher": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "publisher_name",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "race": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "race",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "superhero": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "superhero_name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "full_name",
+          "type": "TEXT",
+          "notnull": false
+        },
+        {
+          "name": "gender_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "eye_colour_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "hair_colour_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "skin_colour_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "race_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "publisher_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "alignment_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "height_cm",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "weight_kg",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": [
+        {
+          "cols": [
+            "skin_colour_id"
+          ],
+          "ref": "colour",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "race_id"
+          ],
+          "ref": "race",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "publisher_id"
+          ],
+          "ref": "publisher",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "hair_colour_id"
+          ],
+          "ref": "colour",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "gender_id"
+          ],
+          "ref": "gender",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "eye_colour_id"
+          ],
+          "ref": "colour",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "alignment_id"
+          ],
+          "ref": "alignment",
+          "ref_cols": [
+            "id"
+          ]
+        }
+      ]
+    },
+    "hero_attribute": {
+      "cols": [
+        {
+          "name": "hero_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "attribute_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "attribute_value",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [],
+      "fks": [
+        {
+          "cols": [
+            "hero_id"
+          ],
+          "ref": "superhero",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "attribute_id"
+          ],
+          "ref": "attribute",
+          "ref_cols": [
+            "id"
+          ]
+        }
+      ]
+    },
+    "superpower": {
+      "cols": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true
+        },
+        {
+          "name": "power_name",
+          "type": "TEXT",
+          "notnull": false
+        }
+      ],
+      "pk": [
+        "id"
+      ],
+      "fks": []
+    },
+    "hero_power": {
+      "cols": [
+        {
+          "name": "hero_id",
+          "type": "INTEGER",
+          "notnull": false
+        },
+        {
+          "name": "power_id",
+          "type": "INTEGER",
+          "notnull": false
+        }
+      ],
+      "pk": [],
+      "fks": [
+        {
+          "cols": [
+            "power_id"
+          ],
+          "ref": "superpower",
+          "ref_cols": [
+            "id"
+          ]
+        },
+        {
+          "cols": [
+            "hero_id"
+          ],
+          "ref": "superhero",
+          "ref_cols": [
+            "id"
+          ]
+        }
+      ]
+    }
+  }
+}

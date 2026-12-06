@@ -1,1 +1,2089 @@
 run_id,variant_id,q_id,model,mode,prompt_hash,gen_sql,status,correct,latency_ms,db,ops
+1,california_schools__rename,11,qwen2.5-coder:7b,M0,c8d1e9e6a70fdd8df21b7910c0623f22aaaf9437c5fa34f4f549737af02f674d,SELECT CDSCode FROM frpm WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500,OK,1,8.031207999010803,california_schools,rename
+2,california_schools__rename,11,qwen2.5-coder:7b,M1,3247786fa597c61f54f1ea25c5706fee9f0a01ec443b500544a9041f99879450,SELECT CDSCode FROM frpm WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500,OK,1,7.723332999375998,california_schools,rename
+3,california_schools__rename,11,qwen2.5-coder:7b,M2,ecaf3d0079373433d5ea04e06a08d834c7e4496199bc29b14eb548550ef29ae2,"SELECT CDSCode 
+FROM frpm 
+WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500",OK,1,7.191791999503039,california_schools,rename
+4,california_schools__rename,13,qwen2.5-coder:7b,M0,921e7f4180033a96cc163c95b6585442bc56fbcc96e26916912448cbe42e2b2c,"SELECT s.phn
+FROM schl s
+JOIN satscores sa ON s.cdsc = sa.cds
+ORDER BY sa.NumGE1500 / sa.NumTstTakr DESC
+LIMIT 3",OK,0,17.212083001140854,california_schools,rename
+5,california_schools__rename,13,qwen2.5-coder:7b,M1,9fe3971ed6da1a9fa556421232bdec817c6665c40404da443d2adbc0644b7569,"SELECT s.phn
+FROM schl s
+JOIN satscores sa ON s.cdsc = sa.cds
+ORDER BY sa.NumGE1500 / sa.NumTstTakr DESC
+LIMIT 3",OK,0,10.801874999742722,california_schools,rename
+6,california_schools__rename,13,qwen2.5-coder:7b,M2,8b3c6356aa127ca7cf0f41ddd4683acd161579b723f0c0f7216aaf2d7357df85,"SELECT T1.Phone
+FROM schools AS T1
+JOIN satscores AS T2 ON T1.CDSCode = T2.cds
+ORDER BY T2.NumGE1500 / T2.NumTstTakr DESC
+LIMIT 3",OK,0,10.662874999979977,california_schools,rename
+7,california_schools__rename,14,qwen2.5-coder:7b,M0,0a700ab218ee66dafd04d3690f6f21a52f45cdf98645df6897cd76d0e88e424e,"SELECT T1.ncsd, T2.School_Name
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+ORDER BY T2.`Enrollment (Ages 5-17)` DESC
+LIMIT 5",ERROR,0,0.27887500073120464,california_schools,rename
+8,california_schools__rename,14,qwen2.5-coder:7b,M1,67576651771fbb3957c11035c773ba96b2f770ce82664121c6ea0fbf6576da91,"SELECT T1.ncss, T2.School 
+FROM schl AS T1 
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode 
+ORDER BY T2.`Enrollment (Ages 5-17)` DESC 
+LIMIT 5",ERROR,0,0.25429200104554184,california_schools,rename
+9,california_schools__rename,14,qwen2.5-coder:7b,M2,d4d946756dd594acb5ab03c21bb2fade9e3f7510501f90517a19a145b9a2ad7a,"SELECT T1.NCESSchool, T1.CDSCode
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T2.""Enrollment (Ages 5-17)"" DESC
+LIMIT 5",OK,0,17.513332999442355,california_schools,rename
+10,california_schools__rename,17,qwen2.5-coder:7b,M0,6be570df8fcb81a6c11b4147140dc4a20f44facd6e2a324daedb13ddf9323869,"SELECT s.chrt_num, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schl s
+JOIN satscores ss ON s.cdsc = ss.cds
+WHERE ss.AvgScrWrite > 499 AND s.chrt_num IS NOT NULL
+GROUP BY s.chrt_num
+ORDER BY AvgWriteScore DESC",OK,0,6.178708001243649,california_schools,rename
+11,california_schools__rename,17,qwen2.5-coder:7b,M1,f608075288a20ead9720fbcb0dcb18058f81aab254b19c6647742a3cbd73b95f,"SELECT s.chrt_num, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schl s
+JOIN satscores ss ON s.cdsc = ss.cds
+WHERE ss.AvgScrWrite > 499
+GROUP BY s.chrt_num
+ORDER BY AvgWriteScore DESC",OK,0,3.9105409996409435,california_schools,rename
+12,california_schools__rename,17,qwen2.5-coder:7b,M2,1d698adbabe97a8848b584602c73608f69d9b06cdc4b9ecea2838346a89c4b13,"SELECT s.CDSCode, s.CharterNum, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schools s
+JOIN satscores ss ON s.CDSCode = ss.cds
+WHERE ss.AvgScrWrite > 499 AND s.CharterNum IS NOT NULL
+GROUP BY s.CDSCode, s.CharterNum
+ORDER BY AvgWriteScore DESC",OK,0,9.583708000718616,california_schools,rename
+13,california_schools__rename,25,qwen2.5-coder:7b,M0,710b4fed5c75a1a1e3c623a69433a15bc1d68b2b96bda665df09c4b49fc478bb,"SELECT s.schl, f.Charter_Funding_Type
+FROM schl s
+JOIN frpm f ON s.cdsc = f.CDSCode
+JOIN satscores sa ON s.cdsc = sa.cds
+WHERE f.District_Name = 'Riverside' AND sa.AvgScrMath > 400
+GROUP BY s.schl, f.Charter_Funding_Type",ERROR,0,0.25304200062237214,california_schools,rename
+14,california_schools__rename,25,qwen2.5-coder:7b,M1,d819c48e76499e21ae03781ac8039f9d82943fcec54735f8822d4fdc24107ab4,"SELECT s.schl, s.fndn_typ
+FROM schl s
+JOIN satscores sa ON s.cdsc = sa.cds
+WHERE s.dstr = 'Riverside' AND sa.AvgScrMath > 400",OK,0,3.4920000016427366,california_schools,rename
+15,california_schools__rename,25,qwen2.5-coder:7b,M2,c3078a3fe28fde4e1c833a4584ebbe5710bd82aa65aa61a8768d33324df8a4ca,"SELECT s.School, s.FundingType
+FROM schools s
+JOIN satscores sa ON s.CDSCode = sa.cds
+WHERE s.County = 'Riverside' AND sa.AvgScrMath > 400
+GROUP BY s.School, s.FundingType",OK,0,6.874042001072667,california_schools,rename
+16,california_schools__rename,27,qwen2.5-coder:7b,M0,3f7337cf82a6ba77c451d4f1c91133df84b9ff9053d21de537c084ce1b7190ec,"SELECT s.sname, s.AvgScrWrite, schl.phn
+FROM satscores s
+JOIN schl ON s.cds = schl.cdsc
+WHERE (schl.opn_dt > '1991-12-31' OR schl.clsd_dt < '2000-01-01')",OK,0,2.9126249992259545,california_schools,rename
+17,california_schools__rename,27,qwen2.5-coder:7b,M1,4d724903507c632e499403019d5ed52e487e70d86c4ae63a634fc413af3a0fd1,"SELECT s.sname, s.AvgScrWrite, schl.phn
+FROM satscores s
+JOIN schl ON s.cds = schl.cdsc
+WHERE (schl.opn_dt < '1992-01-01' OR schl.clsd_dt > '2000-12-31')",OK,0,5.986499998471118,california_schools,rename
+18,california_schools__rename,27,qwen2.5-coder:7b,M2,fdc16341d88c4ac271ee08ab18854c3b01d48cefa97f1734230f69575bbc41f3,"SELECT s.School, s.Phone, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schools s
+JOIN satscores ss ON s.CDSCode = ss.cds
+WHERE s.OpenDate < '1992-01-01' OR s.ClosedDate > '2000-12-31'
+GROUP BY s.School, s.Phone",OK,0,12.4731249998149,california_schools,rename
+19,california_schools__rename,28,qwen2.5-coder:7b,M0,688bfee2dd60401d32b94a4a436aa3e41dc739d4bcde9778882fbd9dc06bc135,"SELECT s.schl, s.doc, AVG(f.[Enrollment (K-12)] - f.[Enrollment (Ages 5-17)]) AS avg_diff
+FROM frpm f
+JOIN schl s ON f.CDSCode = s.cdsc
+WHERE f.[Charter Funding Type] = 'Locally Funded'
+GROUP BY s.schl, s.doc
+HAVING f.[Enrollment (K-12)] - f.[Enrollment (Ages 5-17)] > (SELECT AVG(f.[Enrollment (K-12)] - f.[Enrollment (Ages 5-17)]) 
+                                                           FROM frpm f
+                                                           JOIN schl s ON f.CDSCode = s.cdsc
+                                                           WHERE f.[Charter Funding Type] = 'Locally Funded')",OK,0,3.179040999384597,california_schools,rename
+20,california_schools__rename,28,qwen2.5-coder:7b,M1,f29fc7d2b1adc85c453adec8d1c89768b06a435a2757eb8681ffc3de55fcd57e,"SELECT s.schl, s.doc, AVG(f.[Enrollment (K-12)] - f.[Enrollment (Ages 5-17)]) AS avg_diff
+FROM frpm f
+JOIN schl s ON f.CDSCode = s.cdsc
+WHERE f.[Charter Funding Type] = 'Locally Funded'
+GROUP BY s.schl, s.doc
+HAVING f.[Enrollment (K-12)] - f.[Enrollment (Ages 5-17)] > (SELECT AVG(f.[Enrollment (K-12)] - f.[Enrollment (Ages 5-17)]) 
+                                                           FROM frpm f
+                                                           JOIN schl s ON f.CDSCode = s.cdsc
+                                                           WHERE f.[Charter Funding Type] = 'Locally Funded')",OK,0,3.159792000587913,california_schools,rename
+21,california_schools__rename,28,qwen2.5-coder:7b,M2,742804c58abf9787bd4bb30eedfefe9acd7aada851a7beb4cca8a460e19f1e17,"SELECT 
+    s.School, 
+    s.DOCType, 
+    (f.""Enrollment (K-12)"" - f.""Enrollment (Ages 5-17)"") AS EnrollmentDifference
+FROM 
+    frpm f
+JOIN 
+    schools s ON f.CDSCode = s.CDSCode
+WHERE 
+    f.""Percent (%) Eligible Free (K-12)"" = 100
+    AND (f.""Enrollment (K-12)"" - f.""Enrollment (Ages 5-17)"") > (
+        SELECT 
+            AVG(f2.""Enrollment (K-12)"" - f2.""Enrollment (Ages 5-17)"") AS AvgDifference
+        FROM 
+            frpm f2
+        JOIN 
+            schools s2 ON f2.CDSCode = s2.CDSCode
+        WHERE 
+            f2.""Percent (%) Eligible Free (K-12)"" = 100
+    )
+ORDER BY 
+    EnrollmentDifference DESC",OK,0,3.419791999476729,california_schools,rename
+22,california_schools__rename,29,qwen2.5-coder:7b,M0,67c39946f6987d6c0cd11932047a56991051b471529a7cd338b8ad2c084f4062,"SELECT MIN(T1.opn_dt) AS first_open_date
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+ORDER BY T2.`Enrollment (K-12)` DESC
+LIMIT 1",OK,0,12.6664580002398,california_schools,rename
+23,california_schools__rename,29,qwen2.5-coder:7b,M1,e97e0bbc9bba99d7c41a42e5e5d4a1c902cb70e6f1b5342399ff544a4f8c1a6d,"SELECT T1.opn_dt 
+FROM schl AS T1 
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode 
+ORDER BY T2.`Enrollment (K-12)` DESC 
+LIMIT 1",OK,1,15.975791999153444,california_schools,rename
+24,california_schools__rename,29,qwen2.5-coder:7b,M2,f464bb407c62348d681135bcec560a5e33e3fd6151da8ac21e57858222822164,"SELECT MIN(OpenDate) AS FirstOpenDate
+FROM schools
+WHERE CDSCode IN (
+    SELECT CDSCode
+    FROM frpm
+    WHERE ""Enrollment (K-12)"" = (
+        SELECT MAX(""Enrollment (K-12)"")
+        FROM frpm
+    )
+)",OK,1,6.079875000068569,california_schools,rename
+25,california_schools__rename,3,qwen2.5-coder:7b,M0,0a871ac805352acda5a563eac7b8b346541e0723f1126c7cb4a12c280b8acdf3,"SELECT T1.ml_strt
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+ORDER BY T2.""FRPM Count (K-12)"" DESC
+LIMIT 1",OK,1,15.382667001176742,california_schools,rename
+26,california_schools__rename,3,qwen2.5-coder:7b,M1,a5d174d0c20f44643aa12c2e3e752002c1de6057c196b81d12b5e008f0a80298,"SELECT T1.ml_strt
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+ORDER BY T2.""FRPM Count (K-12)"" DESC
+LIMIT 1",OK,1,14.244166999560548,california_schools,rename
+27,california_schools__rename,3,qwen2.5-coder:7b,M2,148d85fb3a35d8a362a04bfef230cf6c16a25c1ca13cf1d581ee0aded4d03f29,"SELECT T2.MailStreet
+FROM frpm AS T1
+JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T1.""FRPM Count (K-12)"" DESC
+LIMIT 1",OK,1,7.840292000764748,california_schools,rename
+28,california_schools__rename,31,qwen2.5-coder:7b,M0,f7ef1217956560a7a35a51b0401031b3205e041d917550af2d1499ccb7721c3c,"SELECT 
+    (SUM(CASE WHEN `Low Grade` = '10' THEN `Free Meal Count (K-12)` ELSE 0 END) + 
+     SUM(CASE WHEN `Low Grade` = '11' THEN `Free Meal Count (K-12)` ELSE 0 END)) / 
+    (SUM(CASE WHEN `Low Grade` = '10' THEN `Enrollment (K-12)` ELSE 0 END) + 
+     SUM(CASE WHEN `Low Grade` = '11' THEN `Enrollment (K-12)` ELSE 0 END)) AS EligibleFreeRate
+FROM 
+    frpm
+ORDER BY 
+    `Enrollment (K-12)` DESC
+LIMIT 10",OK,0,5.676832999597536,california_schools,rename
+29,california_schools__rename,31,qwen2.5-coder:7b,M1,4f7d0574b43d45d5523e685d39c4f4745b9613396eb1d4939cce39456ac9a813,"SELECT AVG(T1.`Percent (%) Eligible Free (K-12)`) AS AvgEligibleFreeRate
+FROM frpm AS T1
+ORDER BY T1.`Enrollment (K-12)` DESC
+LIMIT 10, 2",OK,0,3.440917000261834,california_schools,rename
+30,california_schools__rename,31,qwen2.5-coder:7b,M2,07772701a50bc6d275204f409cd7af1f70e903dc319c34f997606e86315c1b04,"SELECT 
+    ""School Name"", 
+    ""Percent (%) Eligible Free (K-12)"" 
+FROM 
+    ""frpm"" 
+ORDER BY 
+    ""Enrollment (K-12)"" DESC 
+LIMIT 10, 2",OK,0,3.498750000289874,california_schools,rename
+31,california_schools__rename,35,qwen2.5-coder:7b,M0,832d4251e6af1bf83c87a63226c4e628e26aac7bffbdaec6fbdefc3531533380,"SELECT T1.adm_eml1
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1
+ORDER BY T2.`Enrollment (K-12)` ASC
+LIMIT 1",OK,1,4.55208299899823,california_schools,rename
+32,california_schools__rename,35,qwen2.5-coder:7b,M1,70732a6928998a35217d1759a7a88d34f725b9f535d8273e0aacf14b7bac16bc,"SELECT T1.adm_eml1
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1
+ORDER BY T2.`Enrollment (K-12)` ASC
+LIMIT 1",OK,1,3.9088339999580057,california_schools,rename
+33,california_schools__rename,35,qwen2.5-coder:7b,M2,fb90c3c3de200b4b352c94a99fb6b6e1284936f19bfec1404dbc4e2df15cf7d2,"SELECT T1.AdmEmail1
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1
+ORDER BY T2.`Enrollment (K-12)` ASC
+LIMIT 1",OK,1,4.562083999189781,california_schools,rename
+34,california_schools__rename,4,qwen2.5-coder:7b,M0,dc5a2e27a25b25fb756651c8b7561ec7149c21f9b2e42a858395d4ccc42d7ea1,"SELECT T1.phn 
+FROM schl AS T1 
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode 
+WHERE T2.`Charter School (Y/N)` = 1 AND T1.opn_dt > '2000-01-01'",OK,0,7.6362079998943955,california_schools,rename
+35,california_schools__rename,4,qwen2.5-coder:7b,M1,49b5e0fde37b7e3f709991a48df9572eccd9c33749b37ee37eb4c88ba22900f9,"SELECT T1.phn 
+FROM schl AS T1 
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode 
+WHERE T2.`Charter School (Y/N)` = 1 AND T1.opn_dt > '2000-01-01'",OK,0,6.572292000782909,california_schools,rename
+36,california_schools__rename,4,qwen2.5-coder:7b,M2,97702bf6d5e90e5244218d8cb9f6f7499ca612987b4cd58b993c4a7a8e752db2,"SELECT T1.Phone
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1 AND T1.OpenDate > '2000-01-01'",OK,0,7.580457999210921,california_schools,rename
+37,california_schools__rename,54,qwen2.5-coder:7b,M0,6cc2e62f7b111bb9f323971a9283ffba0349c91765c05d522753e60721f190b4,"SELECT s.schl, s.ml_zip
+FROM schl s
+JOIN frpm f ON s.cdsc = f.CDSCode
+WHERE s.adm_fnm1 = 'Avetik' AND s.adm_lnm1 = 'Atoian'",OK,1,8.383792001041002,california_schools,rename
+38,california_schools__rename,54,qwen2.5-coder:7b,M1,bbef0f2d9a5eb3399377b2d3a72809ac127f04ffa03a60658b229b84e2a177e1,"SELECT s.schl, s.ml_zip
+FROM schl s
+JOIN (
+    SELECT adm_fnm1, adm_lnm1, adm_eml1, adm_fnm2, adm_lnm2, adm_eml2, adm_fnm3, adm_lnm3, adm_eml3
+    FROM schl
+    WHERE adm_fnm1 = 'Avetik' AND adm_lnm1 = 'Atoian'
+       OR adm_fnm2 = 'Avetik' AND adm_lnm2 = 'Atoian'
+       OR adm_fnm3 = 'Avetik' AND adm_lnm3 = 'Atoian'
+) a ON s.adm_fnm1 = a.adm_fnm1 AND s.adm_lnm1 = a.adm_lnm1 AND s.adm_eml1 = a.adm_eml1
+   OR s.adm_fnm2 = a.adm_fnm2 AND s.adm_lnm2 = a.adm_lnm2 AND s.adm_eml2 = a.adm_eml2
+   OR s.adm_fnm3 = a.adm_fnm3 AND s.adm_lnm3 = a.adm_lnm3 AND s.adm_eml3 = a.adm_eml3",OK,0,35.853915998814045,california_schools,rename
+39,california_schools__rename,54,qwen2.5-coder:7b,M2,b460dc119af4f785368def9ae68a3cf2a554ca26bc5a5f10d5aa6319acbde234,"SELECT s.School, s.MailZip
+FROM schools s
+WHERE s.AdmFName1 = 'Avetik' AND s.AdmLName1 = 'Atoian'",OK,1,8.96570799886831,california_schools,rename
+40,california_schools__rename,64,qwen2.5-coder:7b,M0,bb1090fd636e0248f3158289c6245a8c63d6a26ed90c272389f6fe19368ff7bd,"SELECT COUNT(*) 
+FROM schl 
+WHERE ml_cty = 'Hickman' AND chrt_num = '00D4'",OK,1,7.576167001388967,california_schools,rename
+41,california_schools__rename,64,qwen2.5-coder:7b,M1,b2beaec11c4a645f7a008eb20d1884c5a0754da38d55fc828dd5610671b5d478,"SELECT COUNT(*) 
+FROM schl 
+WHERE ml_cty = 'Hickman' AND chrt_num = '00D4'",OK,1,6.608249999771942,california_schools,rename
+42,california_schools__rename,64,qwen2.5-coder:7b,M2,95b7489e14fd1a57d78dd4ded8d0549a08d9dd2091ee64396ec915cb27e4f214,"SELECT COUNT(*) 
+FROM schools 
+WHERE MailCity = 'Hickman' AND CharterNum = '00D4'",OK,1,6.797416999688721,california_schools,rename
+43,california_schools__rename,69,qwen2.5-coder:7b,M0,bd48fcd29c1938ab740fb99d96abbc1c868457de7c5cc7c9775677df0c7b2860,"SELECT DISTINCT ""dstr"" FROM ""schl"" WHERE ""soc"" = 31",OK,0,7.177583000157028,california_schools,rename
+44,california_schools__rename,69,qwen2.5-coder:7b,M1,81c775258b9fa822ebd4ee5be67262c2c6eddfd428da674da2e154b433e125e8,SELECT ncsd FROM schl WHERE SOC = 31,OK,1,7.0865840007172665,california_schools,rename
+45,california_schools__rename,69,qwen2.5-coder:7b,M2,ff111b1ed5fde4e9391e5e28627a00fb562400e9dbdb05d32879c6d9093847fe,SELECT NCESDist FROM schools WHERE SOC = 31,OK,1,6.851000000096974,california_schools,rename
+46,california_schools__rename,71,qwen2.5-coder:7b,M0,e171efb8d4c45943bc630d0c2229f7c8ee18d277630fd8d34d3a8aa22a882402,SELECT T1.District_Code FROM frpm AS T1 INNER JOIN schl AS T2 ON T1.CDSCode = T2.cdsc WHERE T2.cty = 'Fresno' AND T2.mgnt = 0,ERROR,0,0.35920899972552434,california_schools,rename
+47,california_schools__rename,71,qwen2.5-coder:7b,M1,c0e0377bd98d9abd95fd221f97af9dcfadab3e4a5683bdcb602d48097e7d8d6c,SELECT dstr FROM schl WHERE cty = 'Fresno' AND mgnt = 0,OK,0,7.520875000409433,california_schools,rename
+48,california_schools__rename,71,qwen2.5-coder:7b,M2,24eabe3812d80e6fd0430526690b82631150bf6e1da2d5e307559c3755d33fff,SELECT DistrictCode FROM schools WHERE City = 'Fresno' AND Magnet = 0,ERROR,0,0.4001669985882472,california_schools,rename
+49,california_schools__rename,75,qwen2.5-coder:7b,M0,18f3e5c0b6a9d86212a1bdffbf52148df7bf44a79767bdaf748b72bac6e05910,"SELECT T1.edl_nm, T1.schl 
+FROM schl AS T1 
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode 
+WHERE T2.NSLP_Provision_Status = 'Breakfast Provision 2' AND T2.County_Code = 37",ERROR,0,0.3482079991954379,california_schools,rename
+50,california_schools__rename,75,qwen2.5-coder:7b,M1,378451973b2ed9ea79124e796c443bb5a3a323a81aace6a3a0d0cf4952445233,"SELECT T1.ed_ops_nm, T1.schl 
+FROM schl AS T1 
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode 
+WHERE T2.NSLP_Provision_Status = 'Breakfast Provision 2' AND T2.County_Code = 37",ERROR,0,0.23345800036622677,california_schools,rename
+51,california_schools__rename,75,qwen2.5-coder:7b,M2,9b629de7523e92e6cface8e98678d7ae4b572b8561dcfeed8ca352485d1988b0,"SELECT T1.School, T1.EILName 
+FROM schools AS T1 
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode 
+WHERE T2.County Code = 37 AND T2.NSLP Provision Status = 'Breakfast Provision 2'",REJECTED,0,0.0,california_schools,rename
+52,california_schools__rename,77,qwen2.5-coder:7b,M0,f9b69d1dcd4e26cab6c096c684cfaa01d6cce9efba8d7f9529d03f74a92f8100,"SELECT s.schl, (f.""FRPM Count (Ages 5-17)"" / f.""Enrollment (Ages 5-17)"") * 100 AS ""Percent (%) Eligible FRPM (Ages 5-17)""
+FROM frpm f
+JOIN schl s ON f.CDSCode = s.cdsc
+WHERE f.""Low Grade"" = 'K' AND f.""High Grade"" = '9' AND s.cnty = 'Los Angeles'",OK,0,9.545832999720005,california_schools,rename
+53,california_schools__rename,77,qwen2.5-coder:7b,M1,daf32e6dc0976cdc009fef63d1d06e7d898813a1810b224cd61013e031901d54,"SELECT s.schl, (f.""FRPM Count (Ages 5-17)"" / f.""Enrollment (Ages 5-17)"") * 100 AS ""Percent (%) Eligible FRPM (Ages 5-17)""
+FROM schl s
+JOIN frpm f ON s.cdsc = f.CDSCode
+WHERE s.cnty = 'Los Angeles' AND f.""Low Grade"" = 'K' AND f.""High Grade"" = '9'",OK,0,9.400082999491133,california_schools,rename
+54,california_schools__rename,77,qwen2.5-coder:7b,M2,b87ea5aab4a581416ec3844fa819cb2ebd051c6825e775da64ab65e64e0aa27e,"SELECT s.School, (f.""FRPM Count (Ages 5-17)"" / f.""Enrollment (Ages 5-17)"") * 100 AS ""Percent (%) Eligible FRPM (Ages 5-17)""
+FROM schools s
+JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE s.County = 'Los Angeles' AND s.GSserved = 'K-9'",OK,1,5.371499999455409,california_schools,rename
+55,california_schools__rename,81,qwen2.5-coder:7b,M0,fb766344eba1b3a9c2b590e7be8a0378119c965b6e60c6462dc16e696da3e543,"SELECT s.ncsd, s.elcd, s.lnlt
+FROM schl s
+WHERE s.stt = 'CA'
+ORDER BY s.lttd ASC
+LIMIT 1",ERROR,0,0.2742079996096436,california_schools,rename
+56,california_schools__rename,81,qwen2.5-coder:7b,M1,e5f1d0cc8440b81e21569f64dc1d4f33ba5d8b760666106f30d0ec628a5fb6eb,"SELECT s.schl, s.cty, f.LowGrade
+FROM schl s
+JOIN frpm f ON s.cdsc = f.CDSCode
+WHERE s.stt = 'CA'
+ORDER BY s.lttd ASC
+LIMIT 1",ERROR,0,0.29316600011952687,california_schools,rename
+57,california_schools__rename,81,qwen2.5-coder:7b,M2,f36bb5f329cded438f00385008d9551500c44f5c55b9e0dbca4b2e04473c2201,"SELECT City, School, LowGrade 
+FROM schools 
+WHERE State = 'CA' 
+ORDER BY Latitude ASC 
+LIMIT 1",ERROR,0,0.313959000777686,california_schools,rename
+58,california_schools__rename,86,qwen2.5-coder:7b,M0,d23f6146dfd7db7d135cec3ffa42c1b44e12a0caff8dfa3422b70e9d95ae5b8b,"SELECT T1.adm_lnm1, T2.dstr, T2.cnty, T2.schl
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+WHERE T1.chrt_num = '40'",ERROR,0,0.26737499865703285,california_schools,rename
+59,california_schools__rename,86,qwen2.5-coder:7b,M1,853ed392c3136991861f6396b043a43790e15f0e94c8a516268a5e9a6ca7a865,"SELECT T1.adm_lnm1, T2.dstr, T2.cnty, T2.schl
+FROM schl AS T1
+JOIN frpm AS T2 ON T1.cdsc = T2.CDSCode
+WHERE T1.chrt_num = 40",ERROR,0,0.2707919993554242,california_schools,rename
+60,california_schools__rename,86,qwen2.5-coder:7b,M2,8116936de2379a2547328c2a7a7fb78a4a0d34c0e699fcf7081cd6b894503716,"SELECT T1.LastUpdate, T1.District, T1.County, T1.School, T2.AdmLName1
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.Charter_School_Number = '40'",ERROR,0,0.36829199962085113,california_schools,rename
+61,california_schools__vsplit,11,qwen2.5-coder:7b,M0,a81f44cee02f9255ba1991436cf4f88f7c380374dc5def2314512e91940729d0,"SELECT CDSCode 
+FROM frpm 
+WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500",OK,1,10.57191700056137,california_schools,vsplit
+62,california_schools__vsplit,11,qwen2.5-coder:7b,M1,0970b443f889b6c9e146d3d9d02559157081af4fda2e9a9bc1f2c0e1bf55dd0b,"SELECT CDSCode 
+FROM frpm 
+WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500",OK,1,8.625625001513981,california_schools,vsplit
+63,california_schools__vsplit,11,qwen2.5-coder:7b,M2,ecaf3d0079373433d5ea04e06a08d834c7e4496199bc29b14eb548550ef29ae2,"SELECT CDSCode 
+FROM frpm 
+WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500",OK,1,4.772457999933977,california_schools,vsplit
+64,california_schools__vsplit,13,qwen2.5-coder:7b,M0,01e0383fd9f488961c0c89c88c91d443980e3225f4e57471e9abc9bd86f58bcf,"SELECT sc.Phone
+FROM schools_core sc
+JOIN (
+    SELECT cds, CAST(NumGE1500 AS REAL) / NumTstTakr AS ExcellenceRate
+    FROM satscores
+) ss ON sc.CDSCode = ss.cds
+ORDER BY ss.ExcellenceRate DESC
+LIMIT 3",OK,1,16.726500000004307,california_schools,vsplit
+65,california_schools__vsplit,13,qwen2.5-coder:7b,M1,01e9018f63534517bf431451d784b1f769de3c5f3d2280ed70937148b561050d,"SELECT T1.Phone
+FROM schools_core AS T1
+JOIN satscores AS T2 ON T1.CDSCode = T2.cds
+ORDER BY T2.NumGE1500 / T2.NumTstTakr DESC
+LIMIT 3",OK,0,14.635750001616543,california_schools,vsplit
+66,california_schools__vsplit,13,qwen2.5-coder:7b,M2,8b3c6356aa127ca7cf0f41ddd4683acd161579b723f0c0f7216aaf2d7357df85,"SELECT T1.Phone
+FROM schools AS T1
+JOIN satscores AS T2 ON T1.CDSCode = T2.cds
+ORDER BY T2.NumGE1500 / T2.NumTstTakr DESC
+LIMIT 3",OK,0,12.354792001133319,california_schools,vsplit
+67,california_schools__vsplit,14,qwen2.5-coder:7b,M0,e32c6b1e684d0b18a0dd94bae6cd37573f33a1831900b9d9443a47a26c7e8c58,"SELECT T1.NCESSchool, T2.Enrollment FROM schools_core AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T2.Enrollment DESC LIMIT 5",ERROR,0,0.3154160003759898,california_schools,vsplit
+68,california_schools__vsplit,14,qwen2.5-coder:7b,M1,621d4eaa525dca6193c9967bfff2cd015615777a7c14910ce62b4f385f8e0dc7,"SELECT T1.NCESSchool, T2.Enrollment FROM schools_core AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T2.Enrollment DESC LIMIT 5",ERROR,0,0.3342500003782334,california_schools,vsplit
+69,california_schools__vsplit,14,qwen2.5-coder:7b,M2,d4d946756dd594acb5ab03c21bb2fade9e3f7510501f90517a19a145b9a2ad7a,"SELECT T1.NCESSchool, T1.CDSCode
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T2.""Enrollment (Ages 5-17)"" DESC
+LIMIT 5",OK,0,26.46179099974688,california_schools,vsplit
+70,california_schools__vsplit,17,qwen2.5-coder:7b,M0,1e254d4f067ff1b01fb666151dd55bc296783fde3ced77327547e23ea2f708b1,"SELECT s.CDSCode, s.CharterNum, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schools_core s
+JOIN satscores ss ON s.CDSCode = ss.cds
+WHERE ss.AvgScrWrite > 499 AND s.CharterNum IS NOT NULL
+GROUP BY s.CDSCode, s.CharterNum
+ORDER BY AvgWriteScore DESC",OK,0,9.624249998523737,california_schools,vsplit
+71,california_schools__vsplit,17,qwen2.5-coder:7b,M1,0ebfa742688025f863a128956704995f0e01f206ac8206655d18957bbedb23d8,"SELECT s.NCESSchool, s.CharterNum
+FROM schools_core s
+JOIN satscores sa ON s.CDSCode = sa.cds
+WHERE sa.AvgScrWrite > 499 AND s.CharterNum IS NOT NULL
+ORDER BY sa.AvgScrWrite DESC",OK,0,6.609791000300902,california_schools,vsplit
+72,california_schools__vsplit,17,qwen2.5-coder:7b,M2,1d698adbabe97a8848b584602c73608f69d9b06cdc4b9ecea2838346a89c4b13,"SELECT s.CDSCode, s.CharterNum, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schools s
+JOIN satscores ss ON s.CDSCode = ss.cds
+WHERE ss.AvgScrWrite > 499 AND s.CharterNum IS NOT NULL
+GROUP BY s.CDSCode, s.CharterNum
+ORDER BY AvgWriteScore DESC",OK,0,7.057458999042865,california_schools,vsplit
+73,california_schools__vsplit,25,qwen2.5-coder:7b,M0,e0b088cb2189f0142fd8be247cbf4d430a50b9472347b0c77a4af117ba981902,"SELECT sc.School, sc.FundingType
+FROM schools_core sc
+JOIN satscores ss ON sc.CDSCode = ss.cds
+WHERE sc.City = 'Riverside' AND AVG(ss.AvgScrMath) > 400",ERROR,0,0.3248749999329448,california_schools,vsplit
+74,california_schools__vsplit,25,qwen2.5-coder:7b,M1,6e43aedf0ee86455b72aedc8ca93d0dbbebde5da5186412cd85b2021254dc5d6,"SELECT DISTINCT sc.School, sc.FundingType
+FROM schools_core sc
+JOIN satscores ss ON sc.CDSCode = ss.cds
+WHERE sc.City = 'Riverside' AND AVG(ss.AvgScrMath) > 400",ERROR,0,0.24495799880241975,california_schools,vsplit
+75,california_schools__vsplit,25,qwen2.5-coder:7b,M2,c3078a3fe28fde4e1c833a4584ebbe5710bd82aa65aa61a8768d33324df8a4ca,"SELECT s.School, s.FundingType
+FROM schools s
+JOIN satscores sa ON s.CDSCode = sa.cds
+WHERE s.County = 'Riverside' AND sa.AvgScrMath > 400
+GROUP BY s.School, s.FundingType",OK,0,4.987667000023066,california_schools,vsplit
+76,california_schools__vsplit,27,qwen2.5-coder:7b,M0,046dbbdea342eea9c8fc8a28cd92f835331888d1706b347edace9051c8813608,"SELECT 
+    sc.School, 
+    sc.Phone, 
+    ss.AvgScrWrite
+FROM 
+    schools_core sc
+JOIN 
+    satscores ss ON sc.CDSCode = ss.cds
+WHERE 
+    (sc.OpenDate > '1991-12-31' OR sc.ClosedDate < '2000-01-01')",OK,0,11.33595799910836,california_schools,vsplit
+77,california_schools__vsplit,27,qwen2.5-coder:7b,M1,e78c56c9cfdc472f9ec6a41ae8408f90ec851a6880a2087d3e709ddec5dbce66,"SELECT 
+    sc.School, 
+    ss.AvgScrWrite, 
+    sc.Phone
+FROM 
+    schools_core sc
+JOIN 
+    satscores ss ON sc.CDSCode = ss.cds
+WHERE 
+    (sc.OpenDate < '1992-01-01' OR sc.ClosedDate > '2000-12-31')",OK,0,11.516084001414129,california_schools,vsplit
+78,california_schools__vsplit,27,qwen2.5-coder:7b,M2,fdc16341d88c4ac271ee08ab18854c3b01d48cefa97f1734230f69575bbc41f3,"SELECT s.School, s.Phone, AVG(ss.AvgScrWrite) AS AvgWriteScore
+FROM schools s
+JOIN satscores ss ON s.CDSCode = ss.cds
+WHERE s.OpenDate < '1992-01-01' OR s.ClosedDate > '2000-12-31'
+GROUP BY s.School, s.Phone",OK,0,10.810791000039899,california_schools,vsplit
+79,california_schools__vsplit,28,qwen2.5-coder:7b,M0,7d6edac0c2fca951dd5e366c7d02235d310b5d74dee76717bb32d183d8995cd4,"SELECT 
+    sc.School, 
+    se.DOCType, 
+    (se.[Enrollment (K-12)] - se.[Enrollment (Ages 5-17)]) AS EnrollmentDifference
+FROM 
+    schools_ext se
+JOIN 
+    schools_core sc ON se.CDSCode = sc.CDSCode
+WHERE 
+    se.[Enrollment (K-12)] - se.[Enrollment (Ages 5-17)] > (
+        SELECT 
+            AVG(se.[Enrollment (K-12)] - se.[Enrollment (Ages 5-17)])
+        FROM 
+            schools_ext se
+        JOIN 
+            schools_core sc ON se.CDSCode = sc.CDSCode
+        WHERE 
+            sc.FundingType = 'Locally Funded'
+    )
+AND 
+    sc.FundingType = 'Locally Funded'",ERROR,0,0.2869159998226678,california_schools,vsplit
+80,california_schools__vsplit,28,qwen2.5-coder:7b,M1,0091a19af81f3fce05d5385c35089a0ade0f6c464b92ee59d2adef306f440c60,"SELECT 
+    sc.School, 
+    se.DOCType, 
+    AVG(f.Enrollment_K12 - f.Enrollment_5_17) AS AvgDiff
+FROM 
+    schools_core sc
+JOIN 
+    schools_ext se ON sc.CDSCode = se.CDSCode
+JOIN 
+    frpm f ON sc.CDSCode = f.CDSCode
+WHERE 
+    sc.FundingType = 'Locally Funded'
+GROUP BY 
+    sc.School, se.DOCType
+HAVING 
+    f.Enrollment_K12 - f.Enrollment_5_17 > (SELECT AVG(Enrollment_K12 - Enrollment_5_17) FROM frpm WHERE FundingType = 'Locally Funded')",ERROR,0,0.29925000126240775,california_schools,vsplit
+81,california_schools__vsplit,28,qwen2.5-coder:7b,M2,742804c58abf9787bd4bb30eedfefe9acd7aada851a7beb4cca8a460e19f1e17,"SELECT 
+    s.School, 
+    s.DOCType, 
+    (f.""Enrollment (K-12)"" - f.""Enrollment (Ages 5-17)"") AS EnrollmentDifference
+FROM 
+    frpm f
+JOIN 
+    schools s ON f.CDSCode = s.CDSCode
+WHERE 
+    f.""Percent (%) Eligible Free (K-12)"" = 100
+    AND (f.""Enrollment (K-12)"" - f.""Enrollment (Ages 5-17)"") > (
+        SELECT 
+            AVG(f2.""Enrollment (K-12)"" - f2.""Enrollment (Ages 5-17)"") AS AvgDifference
+        FROM 
+            frpm f2
+        JOIN 
+            schools s2 ON f2.CDSCode = s2.CDSCode
+        WHERE 
+            f2.""Percent (%) Eligible Free (K-12)"" = 100
+    )
+ORDER BY 
+    EnrollmentDifference DESC",OK,0,6.28004099962709,california_schools,vsplit
+82,california_schools__vsplit,29,qwen2.5-coder:7b,M0,c251094e1804348e01fd953ce189bf279972f016619e838a94838619a1259f55,"SELECT T1.OpenDate 
+FROM schools_core AS T1 
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode 
+ORDER BY T2.`Enrollment (K-12)` DESC 
+LIMIT 1",OK,1,24.894707999919774,california_schools,vsplit
+83,california_schools__vsplit,29,qwen2.5-coder:7b,M1,518b141abf0d98756a274eb72889b93bd11ae67f94c2d653575a19de6cbffa69,"SELECT T1.OpenDate
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T2.`Enrollment (K-12)` DESC
+LIMIT 1",OK,1,14.207665999492747,california_schools,vsplit
+84,california_schools__vsplit,29,qwen2.5-coder:7b,M2,f464bb407c62348d681135bcec560a5e33e3fd6151da8ac21e57858222822164,"SELECT MIN(OpenDate) AS FirstOpenDate
+FROM schools
+WHERE CDSCode IN (
+    SELECT CDSCode
+    FROM frpm
+    WHERE ""Enrollment (K-12)"" = (
+        SELECT MAX(""Enrollment (K-12)"")
+        FROM frpm
+    )
+)",OK,1,4.213625001284527,california_schools,vsplit
+85,california_schools__vsplit,3,qwen2.5-coder:7b,M0,4365cc2538b19edc46d00d5d67c7c088f416b694c98e3a9bd8b020a104c5bf25,"SELECT T1.MailStreet
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T2.`Percent (%) Eligible FRPM (K-12)` DESC
+LIMIT 1",OK,0,14.027708000867278,california_schools,vsplit
+86,california_schools__vsplit,3,qwen2.5-coder:7b,M1,10a28228ffdce95413174f91b1ecd785d07343fc4272f076abf5d7027b79a375,"SELECT T1.MailStreet
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T2.`Percent (%) Eligible FRPM (K-12)` DESC
+LIMIT 1",OK,0,13.824375000695,california_schools,vsplit
+87,california_schools__vsplit,3,qwen2.5-coder:7b,M2,148d85fb3a35d8a362a04bfef230cf6c16a25c1ca13cf1d581ee0aded4d03f29,"SELECT T2.MailStreet
+FROM frpm AS T1
+JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T1.""FRPM Count (K-12)"" DESC
+LIMIT 1",OK,1,13.894208999772673,california_schools,vsplit
+88,california_schools__vsplit,31,qwen2.5-coder:7b,M0,6f9f2548ad380339d0c42173a3ba2a6a25b8b61f4b3b1150ac8f611cb6bb4952,"SELECT 
+    (SUM(CASE WHEN `Low Grade` = '10' THEN `Free Meal Count (K-12)` ELSE 0 END) + 
+     SUM(CASE WHEN `Low Grade` = '11' THEN `Free Meal Count (K-12)` ELSE 0 END)) / 
+    (SUM(CASE WHEN `Low Grade` = '10' THEN `Enrollment (K-12)` ELSE 0 END) + 
+     SUM(CASE WHEN `Low Grade` = '11' THEN `Enrollment (K-12)` ELSE 0 END)) AS EligibleFreeRate
+FROM 
+    frpm
+ORDER BY 
+    `Enrollment (K-12)` DESC
+LIMIT 10",OK,0,5.647083000440034,california_schools,vsplit
+89,california_schools__vsplit,31,qwen2.5-coder:7b,M1,27287f5eadfc3782ce7da6a04e8e97543ea66a2fb98f56a24bad2835e02aff69,"SELECT 
+    (SUM(CASE WHEN T1.Grade BETWEEN 10 AND 11 THEN T1.`Free Meal Count (K-12)` ELSE 0 END) / 
+     SUM(CASE WHEN T1.Grade BETWEEN 10 AND 11 THEN T1.`Enrollment (K-12)` ELSE 0 END)) AS EligibleFreeRate
+FROM 
+    frpm AS T1
+ORDER BY 
+    SUM(CASE WHEN T1.Grade BETWEEN 10 AND 11 THEN T1.`Enrollment (K-12)` ELSE 0 END) DESC
+LIMIT 10",ERROR,0,0.28987500081711914,california_schools,vsplit
+90,california_schools__vsplit,31,qwen2.5-coder:7b,M2,07772701a50bc6d275204f409cd7af1f70e903dc319c34f997606e86315c1b04,"SELECT 
+    ""School Name"", 
+    ""Percent (%) Eligible Free (K-12)"" 
+FROM 
+    ""frpm"" 
+ORDER BY 
+    ""Enrollment (K-12)"" DESC 
+LIMIT 10, 2",OK,0,3.7900409988651518,california_schools,vsplit
+91,california_schools__vsplit,35,qwen2.5-coder:7b,M0,ce53a228a5a8d5617fdd8eee11c3ab8884dabe6b538678e6afe6f1542d268949,"SELECT T2.AdmEmail1
+FROM frpm AS T1
+JOIN schools_ext AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T1.`Charter School (Y/N)` = 1
+ORDER BY T1.`Enrollment (K-12)` ASC
+LIMIT 1",OK,1,5.293124999298016,california_schools,vsplit
+92,california_schools__vsplit,35,qwen2.5-coder:7b,M1,886948cc2c4e4987f93589cba92aaef8396aa1b68b197ac77e84b035908bf166,"SELECT T2.AdmEmail1
+FROM frpm AS T1
+JOIN schools_ext AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T1.`Charter School (Y/N)` = 1
+ORDER BY T1.`Enrollment (K-12)` ASC
+LIMIT 1",OK,1,4.359332999229082,california_schools,vsplit
+93,california_schools__vsplit,35,qwen2.5-coder:7b,M2,fb90c3c3de200b4b352c94a99fb6b6e1284936f19bfec1404dbc4e2df15cf7d2,"SELECT T1.AdmEmail1
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1
+ORDER BY T2.`Enrollment (K-12)` ASC
+LIMIT 1",OK,1,5.585625000094296,california_schools,vsplit
+94,california_schools__vsplit,4,qwen2.5-coder:7b,M0,d7c365b58ea6cc363ab10467dcde070c1a68671f36a61776edd074246814e50e,"SELECT DISTINCT T1.Phone
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1 AND T1.OpenDate > '2000-01-01'",OK,0,7.911416998467757,california_schools,vsplit
+95,california_schools__vsplit,4,qwen2.5-coder:7b,M1,daa4f7a99a748a4f5b32c48f3fef98176e2fe5e8d6884309a6fbf17795560e47,"SELECT DISTINCT T1.Phone
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T1.StatusType = 'Open' AND T1.OpenDate > '2000-01-01' AND T2.`Charter School (Y/N)` = 1",OK,0,5.672332999893115,california_schools,vsplit
+96,california_schools__vsplit,4,qwen2.5-coder:7b,M2,97702bf6d5e90e5244218d8cb9f6f7499ca612987b4cd58b993c4a7a8e752db2,"SELECT T1.Phone
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.`Charter School (Y/N)` = 1 AND T1.OpenDate > '2000-01-01'",OK,0,6.054625000615488,california_schools,vsplit
+97,california_schools__vsplit,54,qwen2.5-coder:7b,M0,2c29331587c2e17e4a215f9270dd66940cf091d033026a9703201e5945839d6f,"SELECT sc.School, sc.MailZip
+FROM schools_core sc
+JOIN schools_ext se ON sc.CDSCode = se.CDSCode
+WHERE se.AdmFName1 = 'Avetik' AND se.AdmLName1 = 'Atoian'",OK,1,6.963832998735597,california_schools,vsplit
+98,california_schools__vsplit,54,qwen2.5-coder:7b,M1,3cf871ac7315d8bbd437d258b85d0392b138086a0a3a77c181bf929efae2c1f5,"SELECT sc.School, sc.MailZip
+FROM schools_core sc
+JOIN schools_ext se ON sc.CDSCode = se.CDSCode
+WHERE se.AdmFName1 = 'Avetik' AND se.AdmLName1 = 'Atoian'",OK,1,4.495999999562628,california_schools,vsplit
+99,california_schools__vsplit,54,qwen2.5-coder:7b,M2,b460dc119af4f785368def9ae68a3cf2a554ca26bc5a5f10d5aa6319acbde234,"SELECT s.School, s.MailZip
+FROM schools s
+WHERE s.AdmFName1 = 'Avetik' AND s.AdmLName1 = 'Atoian'",OK,1,3.8864170001033926,california_schools,vsplit
+100,california_schools__vsplit,64,qwen2.5-coder:7b,M0,49518e6fa72ac9dd58d28a7c0d1b57ef0e867d79e8f5a3c0d72767ee69c380e1,"SELECT COUNT(*) 
+FROM schools_core 
+WHERE MailCity = 'Hickman' AND CharterNum = '00D4'",OK,1,6.071542000427144,california_schools,vsplit
+101,california_schools__vsplit,64,qwen2.5-coder:7b,M1,b95056e2fb26df6ef67ac507033ec53f1473b73e1f58932aab445b3f8f449274,"SELECT COUNT(*) 
+FROM schools_core 
+JOIN schools_ext ON schools_core.CDSCode = schools_ext.CDSCode 
+WHERE schools_core.MailCity = 'Hickman' AND schools_core.CharterNum = '00D4'",OK,1,6.264125000598142,california_schools,vsplit
+102,california_schools__vsplit,64,qwen2.5-coder:7b,M2,95b7489e14fd1a57d78dd4ded8d0549a08d9dd2091ee64396ec915cb27e4f214,"SELECT COUNT(*) 
+FROM schools 
+WHERE MailCity = 'Hickman' AND CharterNum = '00D4'",OK,1,4.8940420001599705,california_schools,vsplit
+103,california_schools__vsplit,69,qwen2.5-coder:7b,M0,da078f5ce0c24ce576de1b426b6a8a90668b906b17e620acb84022c24f4d0987,"SELECT DISTINCT NCESDist 
+FROM schools_ext 
+WHERE SOC = 31",ERROR,0,0.3051669991691597,california_schools,vsplit
+104,california_schools__vsplit,69,qwen2.5-coder:7b,M1,c0b9101a96d6e3cf2e420215b4216f30ff4b27edc968c236b1d9673816275ce7,"SELECT DISTINCT T1.NCESDist
+FROM schools_core AS T1
+JOIN schools_ext AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.SOC = 31",OK,1,4.738916999485809,california_schools,vsplit
+105,california_schools__vsplit,69,qwen2.5-coder:7b,M2,ff111b1ed5fde4e9391e5e28627a00fb562400e9dbdb05d32879c6d9093847fe,SELECT NCESDist FROM schools WHERE SOC = 31,OK,1,4.062792000695481,california_schools,vsplit
+106,california_schools__vsplit,71,qwen2.5-coder:7b,M0,7b8487af2b7520746d2c7cf6ea217a154b0f187310ac360c64e84fdd14bf6987,"SELECT T1.District Code 
+FROM schools_ext AS T1 
+JOIN schools_core AS T2 ON T1.CDSCode = T2.CDSCode 
+WHERE T1.Magnet = 0 AND T2.City = 'Fresno'",ERROR,0,0.3149170006508939,california_schools,vsplit
+107,california_schools__vsplit,71,qwen2.5-coder:7b,M1,7164ab06572d30ad149f53246c8596096e371399c76d7f3f03aae9fd78277653,"SELECT T1.District Code 
+FROM frpm AS T1 
+JOIN schools_ext AS T2 ON T1.CDSCode = T2.CDSCode 
+WHERE T2.City = 'Fresno' AND T2.Magnet = 0",ERROR,0,0.42195800051558763,california_schools,vsplit
+108,california_schools__vsplit,71,qwen2.5-coder:7b,M2,24eabe3812d80e6fd0430526690b82631150bf6e1da2d5e307559c3755d33fff,SELECT DistrictCode FROM schools WHERE City = 'Fresno' AND Magnet = 0,ERROR,0,0.2741250009421492,california_schools,vsplit
+109,california_schools__vsplit,75,qwen2.5-coder:7b,M0,ddf07e149d4ca9478c4e42b42f2d76c2b164134d50db644709520684113d4467,"SELECT T1.School, T2.EILName 
+FROM frpm AS T1 
+JOIN schools_ext AS T2 ON T1.CDSCode = T2.CDSCode 
+WHERE T1.County Code = 37 AND T1.NSLP Provision Status = 'Breakfast Provision 2'",REJECTED,0,0.0,california_schools,vsplit
+110,california_schools__vsplit,75,qwen2.5-coder:7b,M1,c617807c2a1aa3d1b1736a201a591bd0922233e3954b0256be23e63247e99918,"SELECT T1.School, T2.EILName
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.County Code = 37 AND T2.NSLP Provision Status = 'Breakfast Provision 2'",REJECTED,0,0.0,california_schools,vsplit
+111,california_schools__vsplit,75,qwen2.5-coder:7b,M2,9b629de7523e92e6cface8e98678d7ae4b572b8561dcfeed8ca352485d1988b0,"SELECT T1.School, T1.EILName 
+FROM schools AS T1 
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode 
+WHERE T2.County Code = 37 AND T2.NSLP Provision Status = 'Breakfast Provision 2'",REJECTED,0,0.0,california_schools,vsplit
+112,california_schools__vsplit,77,qwen2.5-coder:7b,M0,016467e626021075302fac4b3397684593b696ff0ef3fcad88a04ce19d0beb21,"SELECT 
+    sc.School, 
+    (fr.""FRPM Count (Ages 5-17)"" / fr.""Enrollment (Ages 5-17)"") * 100 AS ""Percent (%) Eligible FRPM (Ages 5-17)""
+FROM 
+    schools_core sc
+JOIN 
+    frpm fr ON sc.CDSCode = fr.CDSCode
+WHERE 
+    sc.County = 'Los Angeles' 
+    AND fr.""Low Grade"" = 'K' 
+    AND fr.""High Grade"" = '9'",OK,0,8.183541000107653,california_schools,vsplit
+113,california_schools__vsplit,77,qwen2.5-coder:7b,M1,4170611cae85d58ee686b2ed1791f24dc759e407bd3770871b69fed10c24518b,"SELECT 
+    sc.School, 
+    (fr.""FRPM Count (Ages 5-17)"" / fr.""Enrollment (Ages 5-17)"") * 100 AS ""Percent (%) Eligible FRPM (Ages 5-17)""
+FROM 
+    schools_core sc
+JOIN 
+    frpm fr ON sc.CDSCode = fr.CDSCode
+WHERE 
+    sc.County = 'Los Angeles' AND fr.""Low Grade"" = 'K' AND fr.""High Grade"" = '9'",OK,0,7.460374999936903,california_schools,vsplit
+114,california_schools__vsplit,77,qwen2.5-coder:7b,M2,b87ea5aab4a581416ec3844fa819cb2ebd051c6825e775da64ab65e64e0aa27e,"SELECT s.School, (f.""FRPM Count (Ages 5-17)"" / f.""Enrollment (Ages 5-17)"") * 100 AS ""Percent (%) Eligible FRPM (Ages 5-17)""
+FROM schools s
+JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE s.County = 'Los Angeles' AND s.GSserved = 'K-9'",OK,1,6.065167000997462,california_schools,vsplit
+115,california_schools__vsplit,81,qwen2.5-coder:7b,M0,56fee82fca857dfdce778dcf4cd442a7b7de1898845e005990860da976698457,"SELECT T1.City, T1.School, T2.LowGrade
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T1.State = 'CA'
+ORDER BY T1.Latitude ASC
+LIMIT 1",ERROR,0,0.29075000020384323,california_schools,vsplit
+116,california_schools__vsplit,81,qwen2.5-coder:7b,M1,3ca31197dc6cd77120d0f139f1307020f5f61baf6224a6df78a85e035aa0956f,"SELECT T1.City, T1.School, T2.LowGrade
+FROM schools_core AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T1.State = 'CA'
+ORDER BY T1.Latitude ASC
+LIMIT 1",ERROR,0,0.28908300009788945,california_schools,vsplit
+117,california_schools__vsplit,81,qwen2.5-coder:7b,M2,f36bb5f329cded438f00385008d9551500c44f5c55b9e0dbca4b2e04473c2201,"SELECT City, School, LowGrade 
+FROM schools 
+WHERE State = 'CA' 
+ORDER BY Latitude ASC 
+LIMIT 1",ERROR,0,0.2776670007733628,california_schools,vsplit
+118,california_schools__vsplit,86,qwen2.5-coder:7b,M0,d98e0970dab3ec2222a34f872ff0509337db8c974a9d789b7d4bc5f65fb1fd85,"SELECT 
+    T1.School, 
+    T1.District, 
+    T1.County, 
+    T2.AdmLName1 
+FROM 
+    schools_core AS T1 
+JOIN 
+    schools_ext AS T2 
+ON 
+    T1.CDSCode = T2.CDSCode 
+WHERE 
+    T1.CharterNum = '40'",OK,0,6.101124999986496,california_schools,vsplit
+119,california_schools__vsplit,86,qwen2.5-coder:7b,M1,b1ecb42fc66f6b51b4e7e894e6ae343a3f979b1abe78a50bd5a834edecea716b,"SELECT 
+    T1.AdmLName1, 
+    T2.District, 
+    T2.County, 
+    T2.School
+FROM 
+    schools_ext AS T1
+JOIN 
+    schools_core AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE 
+    T2.CharterNum = '40'",OK,0,6.198041999596171,california_schools,vsplit
+120,california_schools__vsplit,86,qwen2.5-coder:7b,M2,8116936de2379a2547328c2a7a7fb78a4a0d34c0e699fcf7081cd6b894503716,"SELECT T1.LastUpdate, T1.District, T1.County, T1.School, T2.AdmLName1
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.Charter_School_Number = '40'",ERROR,0,0.3019159994437359,california_schools,vsplit
+121,superhero__junction,718,qwen2.5-coder:7b,M0,d8b0bec0bc0b3d8abbf5460ac4b114be96d6c1ebf9b4950e002a6728b0840c58,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_power ON superhero_core.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,2.282082999954582,superhero,junction
+122,superhero__junction,718,qwen2.5-coder:7b,M1,eb7c2404558323d970d5a933dcd05d3830ae752cd4b8492aecce58a8bab75c3d,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_power ON superhero_core.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.3248750001366716,superhero,junction
+123,superhero__junction,718,qwen2.5-coder:7b,M2,ba0bedf368d1873fb33bc170cacb16e1b1c56af645c10404cfd9026f9c678ecd,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_power ON superhero.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.945250000062515,superhero,junction
+124,superhero__junction,728,qwen2.5-coder:7b,M0,a7ca01cf2f8b3ab0698b4acbf1ca8725f45e2fb9cd6d6b819f043e92cff6e78d,"SELECT c.colour, COUNT(sc.id) AS count
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.eye_colour_id
+JOIN publisher p ON sc.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.6599999996979022,superhero,junction
+125,superhero__junction,728,qwen2.5-coder:7b,M1,87ea202c4002f6d1881a06d72a19e66cdb1fb9b32a0c7eee685e3f804d3c7c44,"SELECT c.colour, COUNT(sc.id) AS count
+FROM superhero_core sc
+JOIN superhero_colour sc ON sc.id = sc.id
+JOIN colour c ON c.id = sc.skin_colour_id
+JOIN publisher p ON p.id = sc.publisher_id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",ERROR,0,0.23262499962584116,superhero,junction
+126,superhero__junction,728,qwen2.5-coder:7b,M2,783840a27a677f0bee556df0eb872c0c82763ba280d843d4d0d8855aea49eb3c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.720957999874372,superhero,junction
+127,superhero__junction,740,qwen2.5-coder:7b,M0,13f0c1d9951cc6759171c18883d78583fb7cad5bdfc7797815b593676e5ed1c3,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_attribute ON superhero_core.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero_core.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,1.0751250010798685,superhero,junction
+128,superhero__junction,740,qwen2.5-coder:7b,M1,9c988730136a8fb3d2ba7ae920ae2b63aeee8d1c479408e8fe3a70e8a27274e8,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_attribute ON superhero_core.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero_core.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.6553750008606585,superhero,junction
+129,superhero__junction,740,qwen2.5-coder:7b,M2,6df450228a7aaa1dec935f969681147ca91236aca9d62d56381ed6a5a7d55eff,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.8731249999982538,superhero,junction
+130,superhero__junction,741,qwen2.5-coder:7b,M0,ebfabd54ce7c0e5626a2f457872eb6d75281f3dbfceb18ba0ef047659154aaf7,"SELECT superhero_name 
+FROM superhero_core 
+WHERE id IN (
+    SELECT hero_id 
+    FROM hero_power 
+    GROUP BY hero_id 
+    ORDER BY COUNT(power_id) DESC 
+    LIMIT 1
+)",OK,0,1.8278749994351529,superhero,junction
+131,superhero__junction,741,qwen2.5-coder:7b,M1,96414023cb212eb23c6a51c00c33c04b9d337e7d5be06a9ecd6c5f6a72bc607e,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+GROUP BY sc.superhero_name
+ORDER BY COUNT(sc.superhero_name) DESC
+LIMIT 1",OK,1,2.525957999750972,superhero,junction
+132,superhero__junction,741,qwen2.5-coder:7b,M2,1e7b131c80a74eba3924328f28a8678a2ddc1d6bbb6774274f06071ab9477456,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+GROUP BY s.id
+ORDER BY COUNT(hp.power_id) DESC
+LIMIT 1",OK,0,2.487083000232815,superhero,junction
+133,superhero__junction,743,qwen2.5-coder:7b,M0,f2d3ca81323d7b9109fbb19b07c011dacc8c01749938b138526420018e272077,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS marvel_comics_count
+FROM 
+  alignment AS T1
+JOIN 
+  superhero_core AS T2 ON T1.id = T2.alignment_id
+JOIN 
+  publisher AS T3 ON T2.publisher_id = T3.id
+WHERE 
+  T1.alignment = 'Bad'",ERROR,0,0.25095899945881683,superhero,junction
+134,superhero__junction,743,qwen2.5-coder:7b,M1,726968c152663945183bb80ed8ddcf6069de436c131d2b06afedbe0af0e8c94d,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero_core AS T2 ON T1.id = T2.alignment_id
+LEFT JOIN 
+  superhero_colour AS T3 ON T2.id = T3.id
+WHERE 
+  T3.skin_colour_id IS NOT NULL",ERROR,0,0.2632910000102129,superhero,junction
+135,superhero__junction,743,qwen2.5-coder:7b,M2,9a277946236f621bc10f190a15dfd78aac3c3bce2c89d4f97917f234e3ac3ce2,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.3358330013725208,superhero,junction
+136,superhero__junction,756,qwen2.5-coder:7b,M0,8fb873f6e60f054159cbb5134beba1999299c5dbdf1674565f91ae4051843b63,SELECT COUNT(*) FROM superhero_core WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.3689999994094251,superhero,junction
+137,superhero__junction,756,qwen2.5-coder:7b,M1,4c66e0e66e8e2acbbb23bded47e670186546d312a3a54e88c565aff6381bf8e0,SELECT COUNT(*) FROM superhero_core WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.39758400089340284,superhero,junction
+138,superhero__junction,756,qwen2.5-coder:7b,M2,b00ed89ddcfa0dfbda4f30728551c396374cabfc48aa205392d825c337dfc6a9,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.4380829996080138,superhero,junction
+139,superhero__junction,757,qwen2.5-coder:7b,M0,f51cbcb93dabda761a0e85c1dca7fb65509d1986e523f7554a1afbaf9f1c403d,SELECT T2.race FROM superhero_core AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.3643750005721813,superhero,junction
+140,superhero__junction,757,qwen2.5-coder:7b,M1,ef6e6a674e6053c073de88828c9abe2a96553fcb4f3770060aa57368d4e63bdc,SELECT T1.race FROM race AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.race_id WHERE T2.weight_kg = 169,OK,1,0.3851250003208406,superhero,junction
+141,superhero__junction,757,qwen2.5-coder:7b,M2,35b474bffe529bf5e357ee2d624cf5ae17e4820a63906b530a26ce895587a5b0,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.4090839993295958,superhero,junction
+142,superhero__junction,772,qwen2.5-coder:7b,M0,ee3e2abb2d4db4599dda94bc4b25280bedf675a05593de6da8f4835a82c77f0b,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero_core sc
+JOIN 
+    colour c1 ON sc.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON sc.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON superhero_colour.skin_colour_id = c3.id
+JOIN 
+    gender g ON sc.gender_id = g.id
+JOIN 
+    publisher p ON sc.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",ERROR,0,0.24079200011328794,superhero,junction
+143,superhero__junction,772,qwen2.5-coder:7b,M1,ade3815ae06e28def1fd51a3a0fffcaa4ad9cbd97ca002347d86d4e2b411a3e7,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero_core AS sc
+LEFT JOIN 
+    colour AS c1 ON sc.eye_colour_id = c1.id
+LEFT JOIN 
+    colour AS c2 ON sc.hair_colour_id = c2.id
+LEFT JOIN 
+    superhero_colour AS sc2 ON sc.id = sc2.id
+LEFT JOIN 
+    colour AS c3 ON sc2.skin_colour_id = c3.id
+LEFT JOIN 
+    publisher AS p ON sc.publisher_id = p.id
+LEFT JOIN 
+    gender AS g ON sc.gender_id = g.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5450419994303957,superhero,junction
+144,superhero__junction,772,qwen2.5-coder:7b,M2,72160d4dd70587bc6bfdf87506693d2d813fec4c9aa6f2c06271f55b0405dbe4,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5762919990957016,superhero,junction
+145,superhero__junction,773,qwen2.5-coder:7b,M0,8637c5032ef13d69d46bf087e9073ed177d0adcfb6f33605475c66c96e4e5f33,"SELECT sc.superhero_name, p.publisher_name
+FROM superhero_core sc
+JOIN publisher p ON sc.publisher_id = p.id
+WHERE sc.hair_colour_id = sc.eye_colour_id AND sc.hair_colour_id = (SELECT skin_colour_id FROM superhero_colour WHERE id = sc.id)",OK,1,0.6372080006258329,superhero,junction
+146,superhero__junction,773,qwen2.5-coder:7b,M1,71de0953a01f2c6a1103473f73d5c6ab42a8b984e4ffe3d3fb67322a7463f4ab,"SELECT sc.superhero_name, p.publisher_name
+FROM superhero_core sc
+JOIN superhero_colour c ON sc.id = c.id
+JOIN publisher p ON sc.publisher_id = p.id
+WHERE sc.hair_colour_id = c.skin_colour_id AND sc.hair_colour_id = sc.eye_colour_id",OK,1,0.6010000015521655,superhero,junction
+147,superhero__junction,773,qwen2.5-coder:7b,M2,e552d7ea73db14c26d505136efeab7756ab71cacbdd4fe98dc28e0b82a7a5678,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.6435000013880199,superhero,junction
+148,superhero__junction,784,qwen2.5-coder:7b,M0,7145c4a30cd0e13085753a7f0d3574761a8100117016c49fdd65a4e4e3d737f8,SELECT full_name FROM superhero_core WHERE race_id = (SELECT id FROM race WHERE race = 'Vampire'),OK,1,0.4047919992444804,superhero,junction
+149,superhero__junction,784,qwen2.5-coder:7b,M1,ec56e305f80d548ab9aaae500fc604ddaf711d70032c53365641cd4186f5e99c,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+INNER JOIN race AS T2 ON T1.race_id = T2.id 
+WHERE T2.race = 'Vampire'",OK,1,0.4437080006027827,superhero,junction
+150,superhero__junction,784,qwen2.5-coder:7b,M2,60068cdb79f8748865b8515d5f53bd8f9067045af44e893c4a02e2792ff6199e,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.5039169991505332,superhero,junction
+151,superhero__junction,788,qwen2.5-coder:7b,M0,e67d92dad2a25d5aad7c051db8c4915255b386061c58b7d63c3f984ac8e42aa9,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.5034170008002548,superhero,junction
+152,superhero__junction,788,qwen2.5-coder:7b,M1,979fbe0999b35c2f306fa3a0dc8fed2de9f7ca870ab0cd4b8b8bf42bc89aba9c,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+INNER JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'Marvel Comics'",OK,0,0.5031250002502929,superhero,junction
+153,superhero__junction,788,qwen2.5-coder:7b,M2,80c8f572c98b1ea6d51111793904e62890fb4f9df9841ef6078619aa0af3dace,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.6469590007327497,superhero,junction
+154,superhero__junction,803,qwen2.5-coder:7b,M0,f43bf326c967447439ec7576eb33de221d6030a80be597643c4f837825b0558a,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.2921249997598352,superhero,junction
+155,superhero__junction,803,qwen2.5-coder:7b,M1,ccce9b9a283753297a93e366effd5b1370adfceb8090424eef9915468ab544ad,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.29112499942129944,superhero,junction
+156,superhero__junction,803,qwen2.5-coder:7b,M2,a7153b5bb8b701514303b2fb70a4214a9409b1b7963cfa05918976ec553a9224,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.41812500057858415,superhero,junction
+157,superhero__junction,804,qwen2.5-coder:7b,M0,9f138f433d987c6550543180d9b29fbf6b1ca413bdb31f37027774993a38b16c,SELECT superhero_name FROM superhero_core WHERE id = 294,OK,1,0.27529100043466315,superhero,junction
+158,superhero__junction,804,qwen2.5-coder:7b,M1,be30a80b59ed1aa83bc45b9f497aa07bfc77a83cb7385be82ddeaf9ae2c11b61,SELECT superhero_name FROM superhero_core WHERE id = 294,OK,1,0.40824999996402767,superhero,junction
+159,superhero__junction,804,qwen2.5-coder:7b,M2,318d1878f1af4a8b8fbfff219c69d1f66ca3352bb86ffb692ebaf6de290c9ed2,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.30954099929658696,superhero,junction
+160,superhero__junction,805,qwen2.5-coder:7b,M0,ecc8d11e96573067a9f484728f50bf03a09cc901c11c148b5bb4283f9478fcd1,SELECT full_name FROM superhero_core WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.5928749997110572,superhero,junction
+161,superhero__junction,805,qwen2.5-coder:7b,M1,f38306842878fbb6c9016b17d39e671b7022998a51bad12e0853dffd3a81f1e5,SELECT full_name FROM superhero_core WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.5417909997049719,superhero,junction
+162,superhero__junction,805,qwen2.5-coder:7b,M2,281892b6f119b86d2be9c7da4510a716b74b1641abf44d8fea456e3ce841e8ca,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.5939999991824152,superhero,junction
+163,superhero__junction,808,qwen2.5-coder:7b,M0,e88df137bb3669ecc6ef433a9afd86f982717a19cd422c2478877fb4e0eecdeb,SELECT T1.race FROM race AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.race_id WHERE T2.weight_kg = 108 AND T2.height_cm = 188,OK,1,0.4066660003445577,superhero,junction
+164,superhero__junction,808,qwen2.5-coder:7b,M1,b13a411555491f116a7a89dce0a79dca3b15c61dfbee90d256efdf2ebd86422d,SELECT T1.race FROM race AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.race_id WHERE T2.weight_kg = 108 AND T2.height_cm = 188,OK,1,0.4031669996038545,superhero,junction
+165,superhero__junction,808,qwen2.5-coder:7b,M2,2f315f82fb6219c1d582ccf8797424a7d33d6e0825745c2cee0ea241b18b7982,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.4787919988302747,superhero,junction
+166,superhero__junction,814,qwen2.5-coder:7b,M0,84010f28df3ff29f600c81cb4f03f1f00b7350a259e4b104eadff719f7cc3ae8,"SELECT c.colour
+FROM colour c
+JOIN superhero_colour sc ON c.id = sc.skin_colour_id
+JOIN superhero_core hc ON sc.id = hc.id
+JOIN hero_attribute ha ON hc.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.7792079995851964,superhero,junction
+167,superhero__junction,814,qwen2.5-coder:7b,M1,b481f8e63a145418016bcdcac8406e7caa9001d882284ba45d3b8f5203dc0b50,"SELECT c.colour
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.eye_colour_id
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,0,0.8620420012448449,superhero,junction
+168,superhero__junction,814,qwen2.5-coder:7b,M2,5ceb73c23aa11f0aa1ab6eae54c2edbaa3972753230da240b6ae56c7058c736d,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.7507499994972022,superhero,junction
+169,superhero__junction,824,qwen2.5-coder:7b,M0,f5bb9dcc63fc1a4bbcde3c97fcafadc48f67a323fa2468838980211d9f59f230,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE sp.power_name = 'Wind Control'
+ORDER BY sc.superhero_name",OK,1,1.5970829990692437,superhero,junction
+170,superhero__junction,824,qwen2.5-coder:7b,M1,4277f213a8bce125522fa71919a62b16d69193b9dc3d56481ca53e65524b280d,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE sp.power_name = 'Wind Control'
+ORDER BY sc.superhero_name",OK,1,1.500333000876708,superhero,junction
+171,superhero__junction,824,qwen2.5-coder:7b,M2,537a3d6a4313e13121c1921192811fd0f93108d2e9905c7a680b7ba562a83c63,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+JOIN superpower p ON hp.power_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.3559170001826715,superhero,junction
+172,superhero__junction,825,qwen2.5-coder:7b,M0,710dd00f96b08798c924255572d4fdd9c1b8d0470fe59d71c8f9c2063f624f4c,"SELECT T4.gender 
+FROM superpower AS T1 
+INNER JOIN hero_power AS T2 ON T1.id = T2.power_id 
+INNER JOIN superhero_core AS T3 ON T2.hero_id = T3.id 
+INNER JOIN gender AS T4 ON T3.gender_id = T4.id 
+WHERE T1.power_name = 'Phoenix Force'",OK,1,1.5345419997174758,superhero,junction
+173,superhero__junction,825,qwen2.5-coder:7b,M1,cde18f14b075277cc20741ec22015dd7042c4613aad9a24f3efcdbbe038c2a25,"SELECT T1.gender 
+FROM gender AS T1 
+JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+JOIN hero_power AS T3 ON T2.id = T3.hero_id 
+JOIN superpower AS T4 ON T3.power_id = T4.id 
+WHERE T4.power_name = 'Phoenix Force'",OK,1,1.7879169990919763,superhero,junction
+174,superhero__junction,825,qwen2.5-coder:7b,M2,840d43305b5f407ac266fd87e0ab4226856c163ccb20b82b19d8dba1bc133478,"SELECT T4.gender 
+FROM superhero AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+JOIN superpower AS T3 ON T2.power_id = T3.id 
+JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,1.575541000420344,superhero,junction
+175,superhero__junction,831,qwen2.5-coder:7b,M0,6e3f9964b840c85cef6eb2c3a94e7e29779fd057a3ccc4664a7599474093917d,SELECT T2.colour FROM superhero_core AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id WHERE T1.superhero_name = 'Abomination',OK,1,0.4117919997952413,superhero,junction
+176,superhero__junction,831,qwen2.5-coder:7b,M1,0d49e6451dd6ffb5746976f69e1a9392840fad4ff01c15278df65f31501bc450,SELECT T2.colour FROM superhero_core AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id WHERE T1.superhero_name = 'Abomination',OK,1,0.3827500004263129,superhero,junction
+177,superhero__junction,831,qwen2.5-coder:7b,M2,55366c516882529851845e5d86851d274163584a0eeda486dc6f300bab078b80,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.37274999885994475,superhero,junction
+178,superhero__junction,834,qwen2.5-coder:7b,M0,aed8c3209a972db2a5a7bd301c1435217ebfa4ca389db6d921e879b0d9b375c5,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero_core AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.5470420001074672,superhero,junction
+179,superhero__junction,834,qwen2.5-coder:7b,M1,b582be7e284d98c5012df093c35878e35d79f1f2c9465630bbca9de3d6ee0a90,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+INNER JOIN superhero_core AS T2 ON T1.id = T2.gender_id
+INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.5017080002289731,superhero,junction
+180,superhero__junction,834,qwen2.5-coder:7b,M2,88076e335d7b47216954271a07d734093395ed68442a528f85ad6912d23ad898,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.7305000017368002,superhero,junction
+181,superhero__lookup_merge,718,qwen2.5-coder:7b,M0,09ed5d52b432f5da259b08b80eb27f9c04a96778c7690eb3d544abd0ddf3d10d,SELECT COUNT(hero_id) FROM hero_power_wide WHERE power_name = 'Super Strength',OK,1,1.5517499996349216,superhero,lookup_merge
+182,superhero__lookup_merge,718,qwen2.5-coder:7b,M1,43fb86d73d18c66936074131922e5ba5dd81dc93cbf0f1e23023f80bfc96552b,SELECT COUNT(hero_id) FROM hero_power_wide WHERE power_name = 'Super Strength',OK,1,0.9107499990932411,superhero,lookup_merge
+183,superhero__lookup_merge,718,qwen2.5-coder:7b,M2,ba0bedf368d1873fb33bc170cacb16e1b1c56af645c10404cfd9026f9c678ecd,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_power ON superhero.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.9939579997299006,superhero,lookup_merge
+184,superhero__lookup_merge,728,qwen2.5-coder:7b,M0,0b5866c6145daaa1bedb9eb6c9be959a7a922ff704dc958ea41a59d4b65ad10c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.7349999996222323,superhero,lookup_merge
+185,superhero__lookup_merge,728,qwen2.5-coder:7b,M1,e1ce1a173accb10c0de5f3887409dddefdc9c5e252e95f65cdb9aacb8d7c18b4,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.7430000005115289,superhero,lookup_merge
+186,superhero__lookup_merge,728,qwen2.5-coder:7b,M2,783840a27a677f0bee556df0eb872c0c82763ba280d843d4d0d8855aea49eb3c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.47958399954950437,superhero,lookup_merge
+187,superhero__lookup_merge,740,qwen2.5-coder:7b,M0,335b3bf7b42fded3ba47432042b6f6fe4cd45878b56cb6162b068dc987e05977,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,1.3406670004769694,superhero,lookup_merge
+188,superhero__lookup_merge,740,qwen2.5-coder:7b,M1,6646ca294cff5d3843767a0079620a14e59ff816458a8819e7888b20b2119384,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.7858330009185011,superhero,lookup_merge
+189,superhero__lookup_merge,740,qwen2.5-coder:7b,M2,6df450228a7aaa1dec935f969681147ca91236aca9d62d56381ed6a5a7d55eff,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.5682920000253944,superhero,lookup_merge
+190,superhero__lookup_merge,741,qwen2.5-coder:7b,M0,3024241a75bd9c8a8abc3c6b7ced25ba66a9d9c8ce0174384d8ecb6162a8174b,"SELECT T1.superhero_name 
+FROM superhero AS T1 
+JOIN hero_power_wide AS T2 ON T1.id = T2.hero_id 
+GROUP BY T1.id 
+ORDER BY COUNT(T2.power_name) DESC 
+LIMIT 1",OK,0,3.514459000143688,superhero,lookup_merge
+191,superhero__lookup_merge,741,qwen2.5-coder:7b,M1,f4bc3d5a540aba0af00931033ad6f5ea0108b0e0d6f614fb79f8c3d591ee49ef,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power_wide hp ON s.id = hp.hero_id
+GROUP BY s.id
+ORDER BY COUNT(hp.power_id) DESC
+LIMIT 1",OK,0,2.175708001232124,superhero,lookup_merge
+192,superhero__lookup_merge,741,qwen2.5-coder:7b,M2,1e7b131c80a74eba3924328f28a8678a2ddc1d6bbb6774274f06071ab9477456,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+GROUP BY s.id
+ORDER BY COUNT(hp.power_id) DESC
+LIMIT 1",OK,0,2.212500001405715,superhero,lookup_merge
+193,superhero__lookup_merge,743,qwen2.5-coder:7b,M0,dafb37a7987d90c2e3ab87406872e0f550ffc218fdae9a3f08797865365c4a01,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.26899999829765875,superhero,lookup_merge
+194,superhero__lookup_merge,743,qwen2.5-coder:7b,M1,01c821ee4c68fecd95a1fb578d558c6626d06c16d1e55a56defd849c75593723,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.2364169995416887,superhero,lookup_merge
+195,superhero__lookup_merge,743,qwen2.5-coder:7b,M2,9a277946236f621bc10f190a15dfd78aac3c3bce2c89d4f97917f234e3ac3ce2,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.24362499971175566,superhero,lookup_merge
+196,superhero__lookup_merge,756,qwen2.5-coder:7b,M0,a2fa85e5574fd0561d291b373324b5290db3b1e0c46198da07631d8f80ff424a,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.4090410002390854,superhero,lookup_merge
+197,superhero__lookup_merge,756,qwen2.5-coder:7b,M1,619d67ec1ce32a8d3f53c4aa43de670bb4bc1f959c0190945d5acdaa9318bcb2,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.40995800009113736,superhero,lookup_merge
+198,superhero__lookup_merge,756,qwen2.5-coder:7b,M2,b00ed89ddcfa0dfbda4f30728551c396374cabfc48aa205392d825c337dfc6a9,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.23112499911803752,superhero,lookup_merge
+199,superhero__lookup_merge,757,qwen2.5-coder:7b,M0,f783e16afff2bdb29c88c87b11a13c9c92190c607b8e0c14d9aea1ba77190f55,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.39608299994142726,superhero,lookup_merge
+200,superhero__lookup_merge,757,qwen2.5-coder:7b,M1,846da72059fba1419a5fc8c656a8413b781c1326561c24722d22d6c7b644df48,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.38837499960209243,superhero,lookup_merge
+201,superhero__lookup_merge,757,qwen2.5-coder:7b,M2,35b474bffe529bf5e357ee2d624cf5ae17e4820a63906b530a26ce895587a5b0,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.25712499882502016,superhero,lookup_merge
+202,superhero__lookup_merge,772,qwen2.5-coder:7b,M0,314482f675e5a1769aa3a183988c223ae429ca35617b09d9602599416a5d255e,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5373750009312062,superhero,lookup_merge
+203,superhero__lookup_merge,772,qwen2.5-coder:7b,M1,10482ef65a8ab7d298cb5fa08c6ab2eaed2d00922b60cdef7e37817e43d91a4b,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5886670005565975,superhero,lookup_merge
+204,superhero__lookup_merge,772,qwen2.5-coder:7b,M2,72160d4dd70587bc6bfdf87506693d2d813fec4c9aa6f2c06271f55b0405dbe4,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.4256669999449514,superhero,lookup_merge
+205,superhero__lookup_merge,773,qwen2.5-coder:7b,M0,8475aef7a6379bb871c5bba2bd5cf9e1e71dc4c5c977907c22cd49437078144d,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.5600840013357811,superhero,lookup_merge
+206,superhero__lookup_merge,773,qwen2.5-coder:7b,M1,0ba5d8b5d07ff90322be2b4934aab7a4d7e6afa95e78eef8dd6fc43fb6c7f816,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.4621249991032528,superhero,lookup_merge
+207,superhero__lookup_merge,773,qwen2.5-coder:7b,M2,e552d7ea73db14c26d505136efeab7756ab71cacbdd4fe98dc28e0b82a7a5678,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.3872920005960623,superhero,lookup_merge
+208,superhero__lookup_merge,784,qwen2.5-coder:7b,M0,85ecc065326026ff8ac9d958c30bdff28e820146529e4f18ff993bac37faafe0,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.4099590005353093,superhero,lookup_merge
+209,superhero__lookup_merge,784,qwen2.5-coder:7b,M1,cc297ff65d5430c5b38bc674c1ee78f2843ff2aeaa58b1ac93527db185864c6c,"SELECT s.full_name 
+FROM superhero s 
+JOIN race r ON s.race_id = r.id 
+WHERE r.race = 'Vampire'",OK,1,0.47620799887226894,superhero,lookup_merge
+210,superhero__lookup_merge,784,qwen2.5-coder:7b,M2,60068cdb79f8748865b8515d5f53bd8f9067045af44e893c4a02e2792ff6199e,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.33799999982875306,superhero,lookup_merge
+211,superhero__lookup_merge,788,qwen2.5-coder:7b,M0,ab492b26f3d64031b5f77a13845fc1e2c66e5bb400960b31f0fd3bba3060e13e,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'Marvel Comics'",OK,0,0.5083750002086163,superhero,lookup_merge
+212,superhero__lookup_merge,788,qwen2.5-coder:7b,M1,0a5110423304e5757fca6dff75a2f3e6604a56788552ba7034eda48b69c4ded7,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.5199999995966209,superhero,lookup_merge
+213,superhero__lookup_merge,788,qwen2.5-coder:7b,M2,80c8f572c98b1ea6d51111793904e62890fb4f9df9841ef6078619aa0af3dace,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.38941700040595606,superhero,lookup_merge
+214,superhero__lookup_merge,803,qwen2.5-coder:7b,M0,83874d983b125e4046749daf7f1144b6f672ca48c12d9bbc2925f325b4061674,SELECT id FROM superpower_unreferenced WHERE power_name = 'cryokinesis',OK,0,0.29587499921035487,superhero,lookup_merge
+215,superhero__lookup_merge,803,qwen2.5-coder:7b,M1,7b41ac1acccb9038291eb250760b3edaba304de0e2a637941f45141204050d1d,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,1.312291000431287,superhero,lookup_merge
+216,superhero__lookup_merge,803,qwen2.5-coder:7b,M2,a7153b5bb8b701514303b2fb70a4214a9409b1b7963cfa05918976ec553a9224,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.8942089989432134,superhero,lookup_merge
+217,superhero__lookup_merge,804,qwen2.5-coder:7b,M0,8327442882edac72fbeefaa4362b5df4f9cb1747158a18e2cb83bb4dc5619b34,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.28625000049942173,superhero,lookup_merge
+218,superhero__lookup_merge,804,qwen2.5-coder:7b,M1,f97fddca1702adc2221f69112c633a4e2fc5c5ece7a985ff42ba137521eb6996,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.2830419998645084,superhero,lookup_merge
+219,superhero__lookup_merge,804,qwen2.5-coder:7b,M2,318d1878f1af4a8b8fbfff219c69d1f66ca3352bb86ffb692ebaf6de290c9ed2,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.16583300021011382,superhero,lookup_merge
+220,superhero__lookup_merge,805,qwen2.5-coder:7b,M0,298906735be9a1a162716da56407453356d4161a52351ed32c33d2e0e1197e37,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.8479589996568393,superhero,lookup_merge
+221,superhero__lookup_merge,805,qwen2.5-coder:7b,M1,ee9fd6d4d0be6dec1f061ee088bcca024ae02a642baa9b6f76080f87beace30e,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.7138750006561168,superhero,lookup_merge
+222,superhero__lookup_merge,805,qwen2.5-coder:7b,M2,281892b6f119b86d2be9c7da4510a716b74b1641abf44d8fea456e3ce841e8ca,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.29916700077592395,superhero,lookup_merge
+223,superhero__lookup_merge,808,qwen2.5-coder:7b,M0,c10722635e813d2a939f8fb1e369dde5460979575d24f0c6e28f687bb6d0ddb4,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.4027920003863983,superhero,lookup_merge
+224,superhero__lookup_merge,808,qwen2.5-coder:7b,M1,375c71684c23854e419fc4e32189034f9baa4c2343abd645f1ebeca6f7e7c0f1,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.4314170000725426,superhero,lookup_merge
+225,superhero__lookup_merge,808,qwen2.5-coder:7b,M2,2f315f82fb6219c1d582ccf8797424a7d33d6e0825745c2cee0ea241b18b7982,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.261417000729125,superhero,lookup_merge
+226,superhero__lookup_merge,814,qwen2.5-coder:7b,M0,f7e57ee7b62f4e8574bcdb54e0eb4475cae6cf151197619b88612ec483305472,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.9503749988652999,superhero,lookup_merge
+227,superhero__lookup_merge,814,qwen2.5-coder:7b,M1,7694c3a99f9c7318733c015bc82e3a3b847441cff9359ca9bb61c985b4593f12,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.9018330001708819,superhero,lookup_merge
+228,superhero__lookup_merge,814,qwen2.5-coder:7b,M2,5ceb73c23aa11f0aa1ab6eae54c2edbaa3972753230da240b6ae56c7058c736d,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.675375000355416,superhero,lookup_merge
+229,superhero__lookup_merge,824,qwen2.5-coder:7b,M0,225d4b5ae23e3cc6a2ffeb9ef22f030fd78c6238f5eb842582e310ee08821384,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power_wide hpw ON s.id = hpw.hero_id
+WHERE hpw.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,0.9664999997767154,superhero,lookup_merge
+230,superhero__lookup_merge,824,qwen2.5-coder:7b,M1,e9412e33cbab7f34c236f67508268570e343121a681c460d760b412c8f6fd8ce,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power_wide hp ON s.id = hp.hero_id
+WHERE hp.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,0.9104590008064406,superhero,lookup_merge
+231,superhero__lookup_merge,824,qwen2.5-coder:7b,M2,537a3d6a4313e13121c1921192811fd0f93108d2e9905c7a680b7ba562a83c63,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+JOIN superpower p ON hp.power_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.5766249998705462,superhero,lookup_merge
+232,superhero__lookup_merge,825,qwen2.5-coder:7b,M0,10cf16586defe3566bd6a901b0a13bfeda3ab4d26bd81475bdd127c5fea21092,"SELECT T1.gender 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN hero_power_wide AS T3 ON T2.id = T3.hero_id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,0.6577080002898583,superhero,lookup_merge
+233,superhero__lookup_merge,825,qwen2.5-coder:7b,M1,87b674d02ae2fc49768615ea798da32b8024c5e0ee0019dbe2568d8d732991ef,"SELECT T1.gender 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN hero_power_wide AS T3 ON T2.id = T3.hero_id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,0.9065409994946094,superhero,lookup_merge
+234,superhero__lookup_merge,825,qwen2.5-coder:7b,M2,840d43305b5f407ac266fd87e0ab4226856c163ccb20b82b19d8dba1bc133478,"SELECT T4.gender 
+FROM superhero AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+JOIN superpower AS T3 ON T2.power_id = T3.id 
+JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,1.8200409995188238,superhero,lookup_merge
+235,superhero__lookup_merge,831,qwen2.5-coder:7b,M0,14cd05ed7b3dcf63c14fcf91153bf424aa9c0c0bc2a38a24f51e6b7eab46bfd8,SELECT T1.colour FROM colour AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.eye_colour_id WHERE T2.superhero_name = 'Abomination',OK,1,0.638292000076035,superhero,lookup_merge
+236,superhero__lookup_merge,831,qwen2.5-coder:7b,M1,732d18a5bd59196f52d8021b7dd9238a1abe0def079f1280d3b2244523ecfa82,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.3949170004489133,superhero,lookup_merge
+237,superhero__lookup_merge,831,qwen2.5-coder:7b,M2,55366c516882529851845e5d86851d274163584a0eeda486dc6f300bab078b80,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.24649999977555126,superhero,lookup_merge
+238,superhero__lookup_merge,834,qwen2.5-coder:7b,M0,2b7534adb8d849cbacc1be630a8e3c10602ea22f6021d76d6a9dea450a61d8c7,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.48224999954982195,superhero,lookup_merge
+239,superhero__lookup_merge,834,qwen2.5-coder:7b,M1,dc878fdabe499583e82893a4434e37e8f92f2ed20fc2afad251b6be0e65138cb,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.44454199996835086,superhero,lookup_merge
+240,superhero__lookup_merge,834,qwen2.5-coder:7b,M2,88076e335d7b47216954271a07d734093395ed68442a528f85ad6912d23ad898,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.3587079991120845,superhero,lookup_merge
+241,superhero__rename,718,qwen2.5-coder:7b,M0,6e1671ad1bb97b97ceca0b1353540718c1efe353164936cc3cd924b8d3a4a092,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hr_pwr ON superhero.id = hr_pwr.hr_id 
+JOIN superpower ON hr_pwr.pwr_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,2.2474590005003847,superhero,rename
+242,superhero__rename,718,qwen2.5-coder:7b,M1,193566f48d99652f95797c4dcd0f15894488d0a447be48032e5c8ee6c8878d2a,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hr_pwr ON superhero.id = hr_pwr.hr_id 
+JOIN superpower ON hr_pwr.pwr_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.516250000349828,superhero,rename
+243,superhero__rename,718,qwen2.5-coder:7b,M2,ba0bedf368d1873fb33bc170cacb16e1b1c56af645c10404cfd9026f9c678ecd,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_power ON superhero.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.267625000764383,superhero,rename
+244,superhero__rename,728,qwen2.5-coder:7b,M0,bbeb6e8cfcf7c38d55c440081234bf6cc35146cadd842ba2f283c3f354283c6c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.7239999995363178,superhero,rename
+245,superhero__rename,728,qwen2.5-coder:7b,M1,e06bf6618f483d51ea0029407f151f823556a69dfedbc5a0f33382476d668697,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.623500000074273,superhero,rename
+246,superhero__rename,728,qwen2.5-coder:7b,M2,783840a27a677f0bee556df0eb872c0c82763ba280d843d4d0d8855aea49eb3c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.5277910004224395,superhero,rename
+247,superhero__rename,740,qwen2.5-coder:7b,M0,ec22fae7add9fd604028aabce7a677f8c97dffe39d6b66dc8e81d354766498ba,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.8585830000811256,superhero,rename
+248,superhero__rename,740,qwen2.5-coder:7b,M1,359e0e89b7b6a3bddafabd3299d5004ef793c9dccbe608d321ce767c7fec7f62,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.6078750011511147,superhero,rename
+249,superhero__rename,740,qwen2.5-coder:7b,M2,6df450228a7aaa1dec935f969681147ca91236aca9d62d56381ed6a5a7d55eff,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.5354999993869569,superhero,rename
+250,superhero__rename,741,qwen2.5-coder:7b,M0,482e5f6acfb1375fa5618a4182316f25ca2df278c402baf0bcfa068fcf1e9686,"SELECT s.superhero_name
+FROM superhero s
+JOIN hr_pwr hp ON s.id = hp.hr_id
+GROUP BY s.id
+ORDER BY COUNT(hp.pwr_id) DESC
+LIMIT 1",OK,0,2.3334159996011294,superhero,rename
+251,superhero__rename,741,qwen2.5-coder:7b,M1,dab8d90eaf94701a5cc45e045e259f3904764c2f933a604490ecf32a6112e369,"SELECT s.superhero_name
+FROM superhero s
+JOIN hr_pwr hp ON s.id = hp.hr_id
+GROUP BY s.id
+ORDER BY COUNT(hp.pwr_id) DESC
+LIMIT 1",OK,0,2.3403329996654065,superhero,rename
+252,superhero__rename,741,qwen2.5-coder:7b,M2,1e7b131c80a74eba3924328f28a8678a2ddc1d6bbb6774274f06071ab9477456,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+GROUP BY s.id
+ORDER BY COUNT(hp.power_id) DESC
+LIMIT 1",OK,0,2.1417910011223285,superhero,rename
+253,superhero__rename,743,qwen2.5-coder:7b,M0,02b5181d90f3616ba6e2e1fcd6c7810fd4a4cf838cc4af8370b924ab9e0527e1,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS marvel_comics_count
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id
+JOIN 
+  publisher AS T3 ON T2.publisher_id = T3.id
+WHERE 
+  T1.alignment = 'Bad' OR T3.publisher_name = 'Marvel Comics'",ERROR,0,0.2893330001825234,superhero,rename
+254,superhero__rename,743,qwen2.5-coder:7b,M1,5401b1dd1f8f025afeb77fd288f9a4662a848edc5250e0dfc128a7af68541b75,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.2764999990176875,superhero,rename
+255,superhero__rename,743,qwen2.5-coder:7b,M2,9a277946236f621bc10f190a15dfd78aac3c3bce2c89d4f97917f234e3ac3ce2,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.1712079993012594,superhero,rename
+256,superhero__rename,756,qwen2.5-coder:7b,M0,5607afca180c070fdb6e8ea371989d17dc1ccda29c982ec28bf785c9e05f47b1,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.3778749996854458,superhero,rename
+257,superhero__rename,756,qwen2.5-coder:7b,M1,63fd81b6cd5b50a1e497baef1692cd16782f4f136712c039a66510335d5bbbfb,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.5927920010435628,superhero,rename
+258,superhero__rename,756,qwen2.5-coder:7b,M2,b00ed89ddcfa0dfbda4f30728551c396374cabfc48aa205392d825c337dfc6a9,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.2348750003875466,superhero,rename
+259,superhero__rename,757,qwen2.5-coder:7b,M0,622d19be94a894fc22e23dad400919d666b24fd17018be10ef5955d221597039,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.36133299909124617,superhero,rename
+260,superhero__rename,757,qwen2.5-coder:7b,M1,8667161f768c7ae744665af228699f9c2b131410ea0f695a4db2614f989e973f,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.4831669994018739,superhero,rename
+261,superhero__rename,757,qwen2.5-coder:7b,M2,35b474bffe529bf5e357ee2d624cf5ae17e4820a63906b530a26ce895587a5b0,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.24462500005029142,superhero,rename
+262,superhero__rename,772,qwen2.5-coder:7b,M0,dfeb996bbc581a533c0d7bf0998be588216bea9c46706252493ad1f1b04583b4,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.9374999990541255,superhero,rename
+263,superhero__rename,772,qwen2.5-coder:7b,M1,402a2e0d19ac8036ff39090490f8238264ff23de343ad08d4cd164d19b48a939,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5206670011830283,superhero,rename
+264,superhero__rename,772,qwen2.5-coder:7b,M2,72160d4dd70587bc6bfdf87506693d2d813fec4c9aa6f2c06271f55b0405dbe4,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.42025000038847793,superhero,rename
+265,superhero__rename,773,qwen2.5-coder:7b,M0,7ad2463ed07b938a4667908aee792f730df6997a4cb18ddc8f3e3914c0e6eee7,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.5197079990466591,superhero,rename
+266,superhero__rename,773,qwen2.5-coder:7b,M1,af38cd28302132add5d878abf77a57f65d6a2c132bf5d7c75c4b39f379258da4,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.8454580001853174,superhero,rename
+267,superhero__rename,773,qwen2.5-coder:7b,M2,e552d7ea73db14c26d505136efeab7756ab71cacbdd4fe98dc28e0b82a7a5678,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.4157920011493843,superhero,rename
+268,superhero__rename,784,qwen2.5-coder:7b,M0,6ac9a67293acadc189bdba0fc5ccc02e09d505b4ea5d5a8503eddc1b9d261955,SELECT full_name FROM superhero WHERE race_id = (SELECT id FROM race WHERE race = 'Vampire'),OK,1,0.40216700108430814,superhero,rename
+269,superhero__rename,784,qwen2.5-coder:7b,M1,d915672d96f7af7de3df193334e428e54b25adef6eb2477cfbf8997c01bf332c,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.4512920004344778,superhero,rename
+270,superhero__rename,784,qwen2.5-coder:7b,M2,60068cdb79f8748865b8515d5f53bd8f9067045af44e893c4a02e2792ff6199e,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.3166660007991595,superhero,rename
+271,superhero__rename,788,qwen2.5-coder:7b,M0,16b639ca5510c4539dd4d9c5c8d7f01d2149c12b58b0e39a8cc856cd6d50e556,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'Marvel Comics'",OK,0,0.4746249996969709,superhero,rename
+272,superhero__rename,788,qwen2.5-coder:7b,M1,ae37ddeb7297c28b878953c094d3c139729680beecedada29a51f3245f25ddb8,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'Marvel Comics'",OK,0,0.481084000057308,superhero,rename
+273,superhero__rename,788,qwen2.5-coder:7b,M2,80c8f572c98b1ea6d51111793904e62890fb4f9df9841ef6078619aa0af3dace,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.39275000017369166,superhero,rename
+274,superhero__rename,803,qwen2.5-coder:7b,M0,b65df75e0a2a528b804ca62ab984b0a7a7f90e8ec47471abfac063d409771f0b,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.39408300108334515,superhero,rename
+275,superhero__rename,803,qwen2.5-coder:7b,M1,133ac309b778d3d55154136594b8d0f8c9e7ef6a948c6ab1486967b546f37316,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.4021660006401362,superhero,rename
+276,superhero__rename,803,qwen2.5-coder:7b,M2,a7153b5bb8b701514303b2fb70a4214a9409b1b7963cfa05918976ec553a9224,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.18066699885821436,superhero,rename
+277,superhero__rename,804,qwen2.5-coder:7b,M0,ecc2981e367ae74b0a61498069b7daf770687f8e420a1be452bfbc80c10d5d91,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.259833001109655,superhero,rename
+278,superhero__rename,804,qwen2.5-coder:7b,M1,bea284de26c429de7194bd5ed49cbbf68577576320d29c6e904ec113439c2b90,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.26920900018012617,superhero,rename
+279,superhero__rename,804,qwen2.5-coder:7b,M2,318d1878f1af4a8b8fbfff219c69d1f66ca3352bb86ffb692ebaf6de290c9ed2,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.15966600039973855,superhero,rename
+280,superhero__rename,805,qwen2.5-coder:7b,M0,43ceb2c43ab8bba5ca6b59bd40272f94d55b4c5dda6353452184ea5e27792683,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.4621249991032528,superhero,rename
+281,superhero__rename,805,qwen2.5-coder:7b,M1,036cd9724b37beba6ec67bc1745fe30808abf7fbaa18d7937f29a2818e61d379,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.5477089998748852,superhero,rename
+282,superhero__rename,805,qwen2.5-coder:7b,M2,281892b6f119b86d2be9c7da4510a716b74b1641abf44d8fea456e3ce841e8ca,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.33224999970116187,superhero,rename
+283,superhero__rename,808,qwen2.5-coder:7b,M0,b1dc9795efb68ac41de7d1ee54d120ea54538f2f2ac04e32bfe84685e0c5f825,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.36691700006485917,superhero,rename
+284,superhero__rename,808,qwen2.5-coder:7b,M1,431c5192ac7c1fc33bba757a19dcde2cad18f587d3f525a8cff9afb162d7f4de,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.37570799941022415,superhero,rename
+285,superhero__rename,808,qwen2.5-coder:7b,M2,2f315f82fb6219c1d582ccf8797424a7d33d6e0825745c2cee0ea241b18b7982,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.28504100009740796,superhero,rename
+286,superhero__rename,814,qwen2.5-coder:7b,M0,32554fcbb6eaf4f742c59c387b381122da0907f144f4a1e301f51cc54787d194,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.8809580012894003,superhero,rename
+287,superhero__rename,814,qwen2.5-coder:7b,M1,f15a3b155a03b714f962ace8fe7c42588e0b9546b9f43b35b3e981bd6af5bf40,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.8423340004810598,superhero,rename
+288,superhero__rename,814,qwen2.5-coder:7b,M2,5ceb73c23aa11f0aa1ab6eae54c2edbaa3972753230da240b6ae56c7058c736d,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.7412499999190914,superhero,rename
+289,superhero__rename,824,qwen2.5-coder:7b,M0,be62bdf91a4f0759ff2401a46406ad515809c3ba24f7dd87203219d32178f8a6,"SELECT s.superhero_name
+FROM superhero s
+JOIN hr_pwr hp ON s.id = hp.hr_id
+JOIN superpower p ON hp.pwr_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.7847500002972083,superhero,rename
+290,superhero__rename,824,qwen2.5-coder:7b,M1,1a88b387643a49ec0bd03e9468c4602af1c4c141dd0e24535ce7cf8f763e3305,"SELECT s.superhero_name
+FROM superhero s
+JOIN hr_pwr hp ON s.id = hp.hr_id
+JOIN superpower p ON hp.pwr_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.5784170009283116,superhero,rename
+291,superhero__rename,824,qwen2.5-coder:7b,M2,537a3d6a4313e13121c1921192811fd0f93108d2e9905c7a680b7ba562a83c63,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+JOIN superpower p ON hp.power_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.4876670011290116,superhero,rename
+292,superhero__rename,825,qwen2.5-coder:7b,M0,fddfd46bbedec93290af4a6abc17b629791db086cef60b5a1f0150d42c53f821,"SELECT T4.gender 
+FROM superhero AS T1 
+JOIN hr_pwr AS T2 ON T1.id = T2.hr_id 
+JOIN superpower AS T3 ON T2.pwr_id = T3.id 
+JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,1.5515840004809434,superhero,rename
+293,superhero__rename,825,qwen2.5-coder:7b,M1,e1ebab2eb93d2a3004083111640e3bf9ae770231c21b174ef9aedc0cc607b31d,"SELECT T4.gender 
+FROM superpower AS T1 
+INNER JOIN hr_pwr AS T2 ON T1.id = T2.pwr_id 
+INNER JOIN superhero AS T3 ON T2.hr_id = T3.id 
+INNER JOIN gender AS T4 ON T3.gender_id = T4.id 
+WHERE T1.power_name = 'Phoenix Force'",OK,1,1.4416249996429542,superhero,rename
+294,superhero__rename,825,qwen2.5-coder:7b,M2,840d43305b5f407ac266fd87e0ab4226856c163ccb20b82b19d8dba1bc133478,"SELECT T4.gender 
+FROM superhero AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+JOIN superpower AS T3 ON T2.power_id = T3.id 
+JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,1.479624999774387,superhero,rename
+295,superhero__rename,831,qwen2.5-coder:7b,M0,00b790ec408392ef9ccfcee676a07d871de24ca195433af54ebda252401315af,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.4704999992100056,superhero,rename
+296,superhero__rename,831,qwen2.5-coder:7b,M1,6392465bfc2deb982880606cd09cdb2bc0c2daf91d92c253001f100009ee669b,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.40020800042839255,superhero,rename
+297,superhero__rename,831,qwen2.5-coder:7b,M2,55366c516882529851845e5d86851d274163584a0eeda486dc6f300bab078b80,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.2819580004143063,superhero,rename
+298,superhero__rename,834,qwen2.5-coder:7b,M0,a95ffc5cd5bbb615b9002a0e7dddf5673f32db6100d9829633333bea8583f79a,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.49525000031280797,superhero,rename
+299,superhero__rename,834,qwen2.5-coder:7b,M1,6bf6c45bbdf7706628166cc7971db6265b77ceacd674d5a69d08d7ba8ca83763,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.5278749995341059,superhero,rename
+300,superhero__rename,834,qwen2.5-coder:7b,M2,88076e335d7b47216954271a07d734093395ed68442a528f85ad6912d23ad898,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.3892500008078059,superhero,rename
+301,superhero__vsplit,718,qwen2.5-coder:7b,M0,ad0f2d6504245299dc7dfa83cc3812712d323b4bb96fa29422def1adb7cf6dbb,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_power ON superhero_core.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,2.336125000510947,superhero,vsplit
+302,superhero__vsplit,718,qwen2.5-coder:7b,M1,bd75b1765ee33bee5e424601eb0b69586e2ecda5e02859cb327cda16e10afce1,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_power ON superhero_core.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.5628749988536583,superhero,vsplit
+303,superhero__vsplit,718,qwen2.5-coder:7b,M2,ba0bedf368d1873fb33bc170cacb16e1b1c56af645c10404cfd9026f9c678ecd,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_power ON superhero.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.8694999998842832,superhero,vsplit
+304,superhero__vsplit,728,qwen2.5-coder:7b,M0,f2121b34a481a858d50daa121329e318431829a816280c335352936ee03182e5,"SELECT c.colour, COUNT(sh.id) AS count
+FROM superhero_core sh
+JOIN superhero_ext se ON sh.id = se.id
+JOIN colour c ON sh.eye_colour_id = c.id
+JOIN publisher p ON se.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.8130839996738359,superhero,vsplit
+305,superhero__vsplit,728,qwen2.5-coder:7b,M1,96ea8a4e1e3937f32d991174dfd2c9e44d1f044f24171c8ae12bd177a1773883,"SELECT c.colour, COUNT(sc.id) AS count
+FROM colour c
+JOIN superhero_ext se ON c.id = se.eye_colour_id
+JOIN superhero_core sc ON se.id = sc.id
+JOIN publisher p ON se.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",ERROR,0,0.341665998348617,superhero,vsplit
+306,superhero__vsplit,728,qwen2.5-coder:7b,M2,783840a27a677f0bee556df0eb872c0c82763ba280d843d4d0d8855aea49eb3c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.6348749993776437,superhero,vsplit
+307,superhero__vsplit,740,qwen2.5-coder:7b,M0,ce16a842f75f73339df1d5e01b943920257344f16be7d351be03ecb00cb57af5,"SELECT COUNT(*) 
+FROM superhero_core sc
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+JOIN attribute a ON ha.attribute_id = a.id
+JOIN gender g ON sc.gender_id = g.id
+WHERE g.gender = 'Female' AND a.attribute_name = 'Strength' AND ha.attribute_value = 100",OK,1,0.9626250011933735,superhero,vsplit
+308,superhero__vsplit,740,qwen2.5-coder:7b,M1,634b14ac1cd5529a6a2412107eb889ba225749445b11a1bf5dc9e7ee721fbfe5,"SELECT COUNT(*) 
+FROM superhero_core AS sc
+JOIN hero_attribute AS ha ON sc.id = ha.hero_id
+JOIN attribute AS a ON ha.attribute_id = a.id
+JOIN gender AS g ON sc.gender_id = g.id
+WHERE g.gender = 'Female' AND a.attribute_name = 'Strength' AND ha.attribute_value = 100",OK,1,0.6900420012243558,superhero,vsplit
+309,superhero__vsplit,740,qwen2.5-coder:7b,M2,6df450228a7aaa1dec935f969681147ca91236aca9d62d56381ed6a5a7d55eff,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.6518749996757833,superhero,vsplit
+310,superhero__vsplit,741,qwen2.5-coder:7b,M0,9188509ce38c4fa35ab36c0432b359b50e16ba9930016d32ff28b630a6edf130,"SELECT superhero_name 
+FROM superhero_core 
+WHERE id IN (
+    SELECT hero_id 
+    FROM hero_power 
+    GROUP BY hero_id 
+    ORDER BY COUNT(power_id) DESC 
+    LIMIT 1
+)",OK,0,1.8981670000357553,superhero,vsplit
+311,superhero__vsplit,741,qwen2.5-coder:7b,M1,4f7ecc9d071652e39413cbf89b93db90a70c9eaab3cbde140257948c117a4e56,"SELECT T1.superhero_name 
+FROM superhero_core AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+GROUP BY T1.superhero_name 
+ORDER BY COUNT(T2.power_id) DESC 
+LIMIT 1",OK,1,2.628958000059356,superhero,vsplit
+312,superhero__vsplit,741,qwen2.5-coder:7b,M2,1e7b131c80a74eba3924328f28a8678a2ddc1d6bbb6774274f06071ab9477456,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+GROUP BY s.id
+ORDER BY COUNT(hp.power_id) DESC
+LIMIT 1",OK,0,2.258500000607455,superhero,vsplit
+313,superhero__vsplit,743,qwen2.5-coder:7b,M0,17748d359c03f2f8470dae0026b5f3fa00eea2d7d8e86b82cee23b1840ef9c02,"SELECT 
+  CAST(SUM(CASE WHEN T2.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T3.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS marvel_comics_count
+FROM 
+  superhero_ext AS T1
+JOIN 
+  alignment AS T2 ON T1.alignment_id = T2.id
+JOIN 
+  publisher AS T3 ON T1.publisher_id = T3.id",OK,0,0.5031250002502929,superhero,vsplit
+314,superhero__vsplit,743,qwen2.5-coder:7b,M1,4a0f34cdfc0c3788b7d2b00566e51edee2a850a779644a2992e8482da8d8e92f,"SELECT 
+  CAST(SUM(CASE WHEN T2.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T2.alignment = 'Bad' AND T3.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  superhero_ext AS T1
+JOIN 
+  alignment AS T2 ON T1.alignment_id = T2.id
+JOIN 
+  publisher AS T3 ON T1.publisher_id = T3.id",OK,0,0.5225830009294441,superhero,vsplit
+315,superhero__vsplit,743,qwen2.5-coder:7b,M2,9a277946236f621bc10f190a15dfd78aac3c3bce2c89d4f97917f234e3ac3ce2,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.2348749985685572,superhero,vsplit
+316,superhero__vsplit,756,qwen2.5-coder:7b,M0,9e24596e114ae15333d5886a6555c55c0e76c429f203da8573d1e91830d890cf,SELECT COUNT(*) FROM superhero_ext WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.35766700057138223,superhero,vsplit
+317,superhero__vsplit,756,qwen2.5-coder:7b,M1,a1b697c21643eb86b843b8c5782fa1d6faef98dae2409d969c471486fa0e8683,SELECT COUNT(*) FROM superhero_ext WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.5523750005522743,superhero,vsplit
+318,superhero__vsplit,756,qwen2.5-coder:7b,M2,b00ed89ddcfa0dfbda4f30728551c396374cabfc48aa205392d825c337dfc6a9,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.31516699891653843,superhero,vsplit
+319,superhero__vsplit,757,qwen2.5-coder:7b,M0,36f0885a1069be694e59f2d06d6ee2ba33d5d081fb1d71bae6588cc56376dab3,SELECT T2.race FROM superhero_ext AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.3504169999359874,superhero,vsplit
+320,superhero__vsplit,757,qwen2.5-coder:7b,M1,5fdbc7d0d0b3d9fa462450f00953d0a128af571d76ff4ad11ead56ea8b68ae35,SELECT T2.race FROM superhero_ext AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.36912500036123674,superhero,vsplit
+321,superhero__vsplit,757,qwen2.5-coder:7b,M2,35b474bffe529bf5e357ee2d624cf5ae17e4820a63906b530a26ce895587a5b0,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.2611660002003191,superhero,vsplit
+322,superhero__vsplit,772,qwen2.5-coder:7b,M0,884e571da1a3f117acca74b51e24c978f56a24a9a06e65457098cc3f67f161ae,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero_core sc
+JOIN 
+    colour c1 ON sc.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON sc.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON sc.skin_colour_id = c3.id
+JOIN 
+    superhero_ext se ON sc.id = se.id
+JOIN 
+    publisher p ON se.publisher_id = p.id
+JOIN 
+    gender g ON sc.gender_id = g.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5089580008643679,superhero,vsplit
+323,superhero__vsplit,772,qwen2.5-coder:7b,M1,d73a301ec1f9acd1e101150b05bfb2a93eeb19ed6668fb0e860417972cdad093,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero_core sc
+JOIN 
+    superhero_ext se ON sc.id = se.id
+JOIN 
+    colour c1 ON sc.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON sc.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON sc.skin_colour_id = c3.id
+JOIN 
+    gender g ON sc.gender_id = g.id
+JOIN 
+    publisher p ON se.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5364999997254927,superhero,vsplit
+324,superhero__vsplit,772,qwen2.5-coder:7b,M2,72160d4dd70587bc6bfdf87506693d2d813fec4c9aa6f2c06271f55b0405dbe4,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.4512920004344778,superhero,vsplit
+325,superhero__vsplit,773,qwen2.5-coder:7b,M0,05861745ef1eb3b7804b51f65af78ed41f1c9437a1cff5757b149ac10cd2574b,"SELECT 
+    sc.superhero_name, 
+    p.publisher_name
+FROM 
+    superhero_core sc
+JOIN 
+    superhero_ext se ON sc.id = se.id
+JOIN 
+    publisher p ON se.publisher_id = p.id
+WHERE 
+    sc.hair_colour_id = sc.skin_colour_id AND sc.hair_colour_id = sc.eye_colour_id",OK,1,0.6465420010499656,superhero,vsplit
+326,superhero__vsplit,773,qwen2.5-coder:7b,M1,19903c2525096b0396e2edc96d1e653095e98398d53f384fc1450f99e1afe1f1,"SELECT 
+    sc.superhero_name, 
+    p.publisher_name
+FROM 
+    superhero_core sc
+JOIN 
+    superhero_ext se ON sc.id = se.id
+JOIN 
+    publisher p ON se.publisher_id = p.id
+WHERE 
+    sc.hair_colour_id = sc.skin_colour_id 
+    AND sc.hair_colour_id = sc.eye_colour_id",OK,1,0.6085419990995433,superhero,vsplit
+327,superhero__vsplit,773,qwen2.5-coder:7b,M2,e552d7ea73db14c26d505136efeab7756ab71cacbdd4fe98dc28e0b82a7a5678,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.464917000499554,superhero,vsplit
+328,superhero__vsplit,784,qwen2.5-coder:7b,M0,840f8ff5ce842cad6005ad0aa7d942bbde443503d3fa7be78828983bf30e33ef,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+JOIN superhero_ext AS T2 ON T1.id = T2.id 
+JOIN race AS T3 ON T2.race_id = T3.id 
+WHERE T3.race = 'Vampire'",OK,1,0.2815000007103663,superhero,vsplit
+329,superhero__vsplit,784,qwen2.5-coder:7b,M1,ce271c0dbf7fc4bfdf03eacca6f018627851dedf78025c0e0b50a04097042bf3,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+JOIN superhero_ext AS T2 ON T1.id = T2.id 
+JOIN race AS T3 ON T2.race_id = T3.id 
+WHERE T3.race = 'Vampire'",OK,1,0.5073749998700805,superhero,vsplit
+330,superhero__vsplit,784,qwen2.5-coder:7b,M2,60068cdb79f8748865b8515d5f53bd8f9067045af44e893c4a02e2792ff6199e,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.3631250001490116,superhero,vsplit
+331,superhero__vsplit,788,qwen2.5-coder:7b,M0,a6e0b5e8727abff3a1e60386a57b343b776e09b02ee39f93180434648710b0f7,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+JOIN superhero_ext AS T3 ON T2.id = T3.id 
+JOIN publisher AS T4 ON T3.publisher_id = T4.id 
+WHERE T4.publisher_name = 'Marvel Comics'",OK,0,0.5726669987780042,superhero,vsplit
+332,superhero__vsplit,788,qwen2.5-coder:7b,M1,7d25ea65047698e7512f45b41bf62f7ef000b8d4da8ee24b427ea18295e954a6,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero_ext AS T2 ON T1.id = T2.gender_id 
+JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'Marvel Comics'",ERROR,0,0.2451250002195593,superhero,vsplit
+333,superhero__vsplit,788,qwen2.5-coder:7b,M2,80c8f572c98b1ea6d51111793904e62890fb4f9df9841ef6078619aa0af3dace,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.4476670001167804,superhero,vsplit
+334,superhero__vsplit,803,qwen2.5-coder:7b,M0,2667413ab9dfd4cff8cf19ee9e829606456e89d5be3f3b9275a09e0402574d74,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.2851249992090743,superhero,vsplit
+335,superhero__vsplit,803,qwen2.5-coder:7b,M1,024d0f7046e8e0b833a38c210b1ed322236c3be5f80d66357b503068f9854813,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.2662919996510027,superhero,vsplit
+336,superhero__vsplit,803,qwen2.5-coder:7b,M2,a7153b5bb8b701514303b2fb70a4214a9409b1b7963cfa05918976ec553a9224,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.16275000052701216,superhero,vsplit
+337,superhero__vsplit,804,qwen2.5-coder:7b,M0,76f34f8a6279003400522f50a41b2ef6dd3a1b7b8d69ab4bf77306ef2a894839,SELECT superhero_name FROM superhero_core WHERE id = 294,OK,1,0.26479199914319906,superhero,vsplit
+338,superhero__vsplit,804,qwen2.5-coder:7b,M1,63351ad627b11b93a5b9fac9bf10acdc5c88e36db7e24021330ab8dce22760c2,SELECT superhero_name FROM superhero_core WHERE id = 294,OK,1,0.2869590007321676,superhero,vsplit
+339,superhero__vsplit,804,qwen2.5-coder:7b,M2,318d1878f1af4a8b8fbfff219c69d1f66ca3352bb86ffb692ebaf6de290c9ed2,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.20195899924146943,superhero,vsplit
+340,superhero__vsplit,805,qwen2.5-coder:7b,M0,e3474b00133e5f9633958b2383f5cb1dff7044593a686d5e7f342f05bf2d964a,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+JOIN superhero_ext AS T2 ON T1.id = T2.id 
+WHERE T2.weight_kg IS NULL OR T2.weight_kg = 0",OK,0,0.5614580004476011,superhero,vsplit
+341,superhero__vsplit,805,qwen2.5-coder:7b,M1,9824db16a16201cddc094ef82b6e9379e591bc04c80b0a17aa9707d6ee0276da,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+JOIN superhero_ext AS T2 ON T1.id = T2.id 
+WHERE T2.weight_kg IS NULL OR T2.weight_kg = 0",OK,0,0.5972079998173285,superhero,vsplit
+342,superhero__vsplit,805,qwen2.5-coder:7b,M2,281892b6f119b86d2be9c7da4510a716b74b1641abf44d8fea456e3ce841e8ca,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.42212500011373777,superhero,vsplit
+343,superhero__vsplit,808,qwen2.5-coder:7b,M0,fb0659cbac9e73da292f05ec572bc753b44334294fbaba4b630e14405422812e,SELECT T1.race FROM race AS T1 INNER JOIN superhero_ext AS T2 ON T1.id = T2.race_id WHERE T2.weight_kg = 108 AND T2.height_cm = 188,OK,1,0.36425000143935904,superhero,vsplit
+344,superhero__vsplit,808,qwen2.5-coder:7b,M1,f8e60e61b22efa9395518d0b6f9c23863ef71383d6ccb0552ef8b9d6c1156b81,SELECT T1.race FROM race AS T1 INNER JOIN superhero_ext AS T2 ON T1.id = T2.race_id WHERE T2.height_cm = 188 AND T2.weight_kg = 108,OK,1,0.33149999944726005,superhero,vsplit
+345,superhero__vsplit,808,qwen2.5-coder:7b,M2,2f315f82fb6219c1d582ccf8797424a7d33d6e0825745c2cee0ea241b18b7982,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.2716250000958098,superhero,vsplit
+346,superhero__vsplit,814,qwen2.5-coder:7b,M0,56fa40d7a2208b3c96bb57db8a7117a4976ede9dea8f4f03e40dff016fd6b10a,"SELECT c.colour
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.skin_colour_id
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.8250829996541142,superhero,vsplit
+347,superhero__vsplit,814,qwen2.5-coder:7b,M1,3e461df402d9591e48b182e6840ab9f2b87e0f8feb204d86523efc0d4843c7f2,"SELECT c.colour
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.skin_colour_id
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.954541999817593,superhero,vsplit
+348,superhero__vsplit,814,qwen2.5-coder:7b,M2,5ceb73c23aa11f0aa1ab6eae54c2edbaa3972753230da240b6ae56c7058c736d,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.7774999994580867,superhero,vsplit
+349,superhero__vsplit,824,qwen2.5-coder:7b,M0,0307fa87a31ec1b507f6ef05b25ac376f42efa6efc6dc8707717f5c4f1fba1a1,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE sp.power_name = 'Wind Control'
+ORDER BY sc.superhero_name",OK,1,1.538083000923507,superhero,vsplit
+350,superhero__vsplit,824,qwen2.5-coder:7b,M1,26c1dd6773d17ba4a8a10671e2e04f4f09a68aab3b21cbae24f26664f62fcede,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE sp.power_name = 'Wind Control'
+ORDER BY sc.superhero_name",OK,1,1.6035829994507367,superhero,vsplit
+351,superhero__vsplit,824,qwen2.5-coder:7b,M2,537a3d6a4313e13121c1921192811fd0f93108d2e9905c7a680b7ba562a83c63,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+JOIN superpower p ON hp.power_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.6707499999029096,superhero,vsplit
+352,superhero__vsplit,825,qwen2.5-coder:7b,M0,e5307dbceac5a565b4f380ccd4c26bd30e00a6912b2a540ef92a24b68d32a7de,"SELECT T4.gender 
+FROM superpower AS T1 
+INNER JOIN hero_power AS T2 ON T1.id = T2.power_id 
+INNER JOIN superhero_core AS T3 ON T2.hero_id = T3.id 
+INNER JOIN gender AS T4 ON T3.gender_id = T4.id 
+WHERE T1.power_name = 'Phoenix Force'",OK,1,1.256707999345963,superhero,vsplit
+353,superhero__vsplit,825,qwen2.5-coder:7b,M1,6fd067b881714b2eee5ffc477474e746a32e0878f8dd6450809d02ecf0f49cdc,"SELECT T1.gender 
+FROM gender AS T1 
+JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+JOIN hero_power AS T3 ON T2.id = T3.hero_id 
+JOIN superpower AS T4 ON T3.power_id = T4.id 
+WHERE T4.power_name = 'Phoenix Force'",OK,1,1.568166000652127,superhero,vsplit
+354,superhero__vsplit,825,qwen2.5-coder:7b,M2,840d43305b5f407ac266fd87e0ab4226856c163ccb20b82b19d8dba1bc133478,"SELECT T4.gender 
+FROM superhero AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+JOIN superpower AS T3 ON T2.power_id = T3.id 
+JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,1.7130839987657964,superhero,vsplit
+355,superhero__vsplit,831,qwen2.5-coder:7b,M0,fc3f6c65b5f2d36b71176baa8d74386b8902b131ae012bb2b3453e3c84697530,SELECT T2.colour FROM superhero_core AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id WHERE T1.superhero_name = 'Abomination',OK,1,0.41154199971060734,superhero,vsplit
+356,superhero__vsplit,831,qwen2.5-coder:7b,M1,5dd1b51d6e10b9bf0bd4fddcc1fc5ce0748e69770037af10daffec73e3654526,SELECT T1.colour FROM colour AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.eye_colour_id WHERE T2.superhero_name = 'Abomination',OK,1,0.3585419999581063,superhero,vsplit
+357,superhero__vsplit,831,qwen2.5-coder:7b,M2,55366c516882529851845e5d86851d274163584a0eeda486dc6f300bab078b80,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.26129099933314137,superhero,vsplit
+358,superhero__vsplit,834,qwen2.5-coder:7b,M0,38a1451be35e2f373a4d324e945b74f8cce21a478c8c08be865ab8f03176e2a1,"SELECT CAST(SUM(CASE WHEN T3.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.publisher_id) AS percentage
+FROM superhero_ext AS T1
+JOIN superhero_core AS T2 ON T1.id = T2.id
+JOIN gender AS T3 ON T2.gender_id = T3.id
+JOIN publisher AS T4 ON T1.publisher_id = T4.id
+WHERE T4.publisher_name = 'George Lucas'",OK,1,0.4770420000568265,superhero,vsplit
+359,superhero__vsplit,834,qwen2.5-coder:7b,M1,e7e10e7707e9b523c3ccdb00b4bcf8d11c7ddc1e444e70b314be154330931a59,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+JOIN superhero_ext AS T3 ON T2.id = T3.id 
+JOIN publisher AS T4 ON T3.publisher_id = T4.id 
+WHERE T4.publisher_name = 'George Lucas'",OK,1,0.47079199975996744,superhero,vsplit
+360,superhero__vsplit,834,qwen2.5-coder:7b,M2,88076e335d7b47216954271a07d734093395ed68442a528f85ad6912d23ad898,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.3879999985656468,superhero,vsplit
+361,superhero__vsplit+junction,718,qwen2.5-coder:7b,M0,2fcaa361f24edbe8aa7bd6eb6a1ae1025c943a5be067c012eea15b760b222a32,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_power ON superhero_core.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,2.561999999670661,superhero,vsplit+junction
+362,superhero__vsplit+junction,718,qwen2.5-coder:7b,M1,acc3bf5b922a01ae2cf82f9f9fff6896c85be45142f2ee8730666ae081bf1922,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_power ON superhero_core.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,1.5607089990226086,superhero,vsplit+junction
+363,superhero__vsplit+junction,718,qwen2.5-coder:7b,M2,ba0bedf368d1873fb33bc170cacb16e1b1c56af645c10404cfd9026f9c678ecd,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_power ON superhero.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superpower.power_name = 'Super Strength'",OK,1,2.1854169990547234,superhero,vsplit+junction
+364,superhero__vsplit+junction,728,qwen2.5-coder:7b,M0,e48dd8c16bc73a76e0bf779156038db3a156ca5d95e2254c9ac657095ed651f9,"SELECT c.colour, COUNT(sc.id) AS count
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.eye_colour_id
+JOIN superhero_ext_core sec ON sc.id = sec.id
+JOIN publisher p ON sec.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.7567499997094274,superhero,vsplit+junction
+365,superhero__vsplit+junction,728,qwen2.5-coder:7b,M1,bba856fa8a4893275043953a8c0cb1552e926efd352fe684b7e9c2168f961af2,"SELECT c.colour, COUNT(sc.id) AS count
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.eye_colour_id
+JOIN superhero_ext_core sec ON sc.id = sec.id
+JOIN publisher p ON sec.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.6767499999114079,superhero,vsplit+junction
+366,superhero__vsplit+junction,728,qwen2.5-coder:7b,M2,783840a27a677f0bee556df0eb872c0c82763ba280d843d4d0d8855aea49eb3c,"SELECT c.colour, COUNT(s.id) AS count
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY count DESC",OK,0,0.6482909993792418,superhero,vsplit+junction
+367,superhero__vsplit+junction,740,qwen2.5-coder:7b,M0,7beaa2550d9463ff9881fdafe70057016b0b092bff83115063cdabcc2da7d30c,"SELECT COUNT(*) 
+FROM superhero_core sc
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+JOIN attribute a ON ha.attribute_id = a.id
+JOIN gender g ON sc.gender_id = g.id
+WHERE g.gender = 'Female' AND a.attribute_name = 'Strength' AND ha.attribute_value = 100",OK,1,1.0354580008424819,superhero,vsplit+junction
+368,superhero__vsplit+junction,740,qwen2.5-coder:7b,M1,207a1976afbb55f5de58911ac504288a7f467929e096c21b1110c0baebbaf8e9,"SELECT COUNT(*) 
+FROM superhero_core 
+JOIN hero_attribute ON superhero_core.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero_core.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute_name = 'Strength' AND attribute_value = 100",OK,1,0.7557919998362195,superhero,vsplit+junction
+369,superhero__vsplit+junction,740,qwen2.5-coder:7b,M2,6df450228a7aaa1dec935f969681147ca91236aca9d62d56381ed6a5a7d55eff,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+JOIN gender ON superhero.gender_id = gender.id 
+WHERE gender.gender = 'Female' AND attribute.attribute_name = 'Strength' AND hero_attribute.attribute_value = 100",OK,1,0.6901249998918502,superhero,vsplit+junction
+370,superhero__vsplit+junction,741,qwen2.5-coder:7b,M0,bf908a608ace6306dd65484babbddcdd6a823809a4e30ab19c1f15a460595760,"SELECT superhero_name 
+FROM superhero_core 
+WHERE id IN (
+    SELECT hero_id 
+    FROM hero_power 
+    GROUP BY hero_id 
+    ORDER BY COUNT(power_id) DESC 
+    LIMIT 1
+)",OK,0,1.8348749999859137,superhero,vsplit+junction
+371,superhero__vsplit+junction,741,qwen2.5-coder:7b,M1,5258bceaffef1717142031792d44f6cb01ca929d600c051bedcfc53af4689cdd,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+GROUP BY sc.superhero_name
+ORDER BY COUNT(sc.superhero_name) DESC
+LIMIT 1",OK,1,2.4850419995345874,superhero,vsplit+junction
+372,superhero__vsplit+junction,741,qwen2.5-coder:7b,M2,1e7b131c80a74eba3924328f28a8678a2ddc1d6bbb6774274f06071ab9477456,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+GROUP BY s.id
+ORDER BY COUNT(hp.power_id) DESC
+LIMIT 1",OK,0,2.5194999998348067,superhero,vsplit+junction
+373,superhero__vsplit+junction,743,qwen2.5-coder:7b,M0,e04692f5538ebfcbe345e9e7fd951ae561a37156fa8f065b47b07b4e11ef8f10,"SELECT 
+  CAST(SUM(CASE WHEN T2.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T3.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS marvel_comics_count
+FROM 
+  superhero_ext_core AS T1
+JOIN 
+  alignment AS T2 ON T1.alignment_id = T2.id
+JOIN 
+  publisher AS T3 ON T1.publisher_id = T3.id",OK,0,0.5159580014151288,superhero,vsplit+junction
+374,superhero__vsplit+junction,743,qwen2.5-coder:7b,M1,bfe19a3caa0addb402c307eb20d79763b60fa432d649f88a1f27694e3f9d28aa,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS marvel_bad_alignment_count
+FROM 
+  alignment AS T1
+JOIN 
+  superhero_ext_core AS T2 ON T1.id = T2.alignment_id
+JOIN 
+  superhero_ext_race AS T3 ON T2.id = T3.id
+WHERE 
+  T1.alignment = 'Bad'",ERROR,0,0.30804100060777273,superhero,vsplit+junction
+375,superhero__vsplit+junction,743,qwen2.5-coder:7b,M2,9a277946236f621bc10f190a15dfd78aac3c3bce2c89d4f97917f234e3ac3ce2,"SELECT 
+  CAST(SUM(CASE WHEN T1.alignment = 'Bad' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage_bad_alignment,
+  SUM(CASE WHEN T1.publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') THEN 1 ELSE 0 END) AS count_marvel_bad_alignment
+FROM 
+  alignment AS T1
+JOIN 
+  superhero AS T2 ON T1.id = T2.alignment_id",ERROR,0,0.2539170000090962,superhero,vsplit+junction
+376,superhero__vsplit+junction,756,qwen2.5-coder:7b,M0,20189960d991280b78ce5cf4c58d4af093889ce17d2cf7a2668c19487c381971,SELECT COUNT(*) FROM superhero_ext_core WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.35141700027452316,superhero,vsplit+junction
+377,superhero__vsplit+junction,756,qwen2.5-coder:7b,M1,8ba8d3d7be52d6250a4c3286069f2790712385223fe972ab5d1c93ab5bea1014,SELECT COUNT(*) FROM superhero_ext_core WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.39149999975052197,superhero,vsplit+junction
+378,superhero__vsplit+junction,756,qwen2.5-coder:7b,M2,b00ed89ddcfa0dfbda4f30728551c396374cabfc48aa205392d825c337dfc6a9,SELECT COUNT(*) FROM superhero WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad'),OK,1,0.4226670007483335,superhero,vsplit+junction
+379,superhero__vsplit+junction,757,qwen2.5-coder:7b,M0,1fbd68337ef3e60b843acbf8b52330de1b8490514c5bb4bacf360b3dc1bdc334,"SELECT T3.race 
+FROM superhero_ext_core AS T1 
+INNER JOIN superhero_ext_race AS T2 ON T1.id = T2.id 
+INNER JOIN race AS T3 ON T2.race_id = T3.id 
+WHERE T1.weight_kg = 169",OK,1,0.39083299998310395,superhero,vsplit+junction
+380,superhero__vsplit+junction,757,qwen2.5-coder:7b,M1,ddece5d274a4b83fa910fd82f881ed3ea603f3338b5d884df2f1e9d7ee82f87d,"SELECT T3.race
+FROM superhero_ext_core AS T1
+LEFT JOIN superhero_ext_race AS T2 ON T1.id = T2.id
+LEFT JOIN race AS T3 ON T2.race_id = T3.id
+WHERE T1.weight_kg = 169",OK,1,0.36404200000106357,superhero,vsplit+junction
+381,superhero__vsplit+junction,757,qwen2.5-coder:7b,M2,35b474bffe529bf5e357ee2d624cf5ae17e4820a63906b530a26ce895587a5b0,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 169,OK,1,0.29420899954857305,superhero,vsplit+junction
+382,superhero__vsplit+junction,772,qwen2.5-coder:7b,M0,1746d745ccf6824f4792397a66fc8bd35fa046316bca97a652f2241f754dce98,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero_core sc
+JOIN 
+    colour c1 ON sc.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON sc.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON sc.skin_colour_id = c3.id
+JOIN 
+    superhero_ext_core sec ON sc.id = sec.id
+JOIN 
+    gender g ON sc.gender_id = g.id
+JOIN 
+    publisher p ON sec.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.6085829991206992,superhero,vsplit+junction
+383,superhero__vsplit+junction,772,qwen2.5-coder:7b,M1,3a944958018588b95188411df55126406621f1b13e8e4082ebde936f662ab29e,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero_core sc
+JOIN 
+    superhero_ext_core sec ON sc.id = sec.id
+JOIN 
+    colour c1 ON sc.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON sc.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON sc.skin_colour_id = c3.id
+JOIN 
+    publisher p ON sec.publisher_id = p.id
+JOIN 
+    gender g ON sc.gender_id = g.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5241670005489141,superhero,vsplit+junction
+384,superhero__vsplit+junction,772,qwen2.5-coder:7b,M2,72160d4dd70587bc6bfdf87506693d2d813fec4c9aa6f2c06271f55b0405dbe4,"SELECT 
+    c1.colour AS eye_colour,
+    c2.colour AS hair_colour,
+    c3.colour AS skin_colour
+FROM 
+    superhero s
+JOIN 
+    colour c1 ON s.eye_colour_id = c1.id
+JOIN 
+    colour c2 ON s.hair_colour_id = c2.id
+JOIN 
+    colour c3 ON s.skin_colour_id = c3.id
+JOIN 
+    gender g ON s.gender_id = g.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    g.gender = 'Female' AND p.publisher_name = 'Dark Horse Comics'",OK,0,0.5135840001457836,superhero,vsplit+junction
+385,superhero__vsplit+junction,773,qwen2.5-coder:7b,M0,c933647c569b0123693fb3cd516d0062ca6fab3289874c2670865038505c57ef,"SELECT 
+    sc.superhero_name, 
+    p.publisher_name
+FROM 
+    superhero_core sc
+JOIN 
+    superhero_ext_core sec ON sc.id = sec.id
+JOIN 
+    publisher p ON sec.publisher_id = p.id
+WHERE 
+    sc.hair_colour_id = sc.skin_colour_id AND sc.hair_colour_id = sc.eye_colour_id",OK,1,0.6075000001146691,superhero,vsplit+junction
+386,superhero__vsplit+junction,773,qwen2.5-coder:7b,M1,e943f75e5e4e967a5c378b0e45f2a94aed2c2412a896e9ee58cb5d23b5a3b660,"SELECT 
+    sc.superhero_name, 
+    p.publisher_name
+FROM 
+    superhero_core sc
+JOIN 
+    superhero_ext_core sec ON sc.id = sec.id
+LEFT JOIN 
+    superhero_ext_race ser ON sec.id = ser.id
+JOIN 
+    publisher p ON sec.publisher_id = p.id
+WHERE 
+    sc.hair_colour_id = sc.skin_colour_id 
+    AND sc.hair_colour_id = sc.eye_colour_id",OK,1,0.5338329992810031,superhero,vsplit+junction
+387,superhero__vsplit+junction,773,qwen2.5-coder:7b,M2,e552d7ea73db14c26d505136efeab7756ab71cacbdd4fe98dc28e0b82a7a5678,"SELECT s.superhero_name, p.publisher_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+WHERE s.hair_colour_id = s.skin_colour_id AND s.hair_colour_id = s.eye_colour_id",OK,1,0.4537499989964999,superhero,vsplit+junction
+388,superhero__vsplit+junction,784,qwen2.5-coder:7b,M0,c290e62ade65378087c5baa9c3067ba0f559681be2a2f78af4ac6414b405075b,"SELECT sc.full_name
+FROM superhero_core sc
+JOIN superhero_ext_race ser ON sc.id = ser.id
+JOIN race r ON ser.race_id = r.id
+WHERE r.race = 'Vampire'",OK,1,0.5239579986664467,superhero,vsplit+junction
+389,superhero__vsplit+junction,784,qwen2.5-coder:7b,M1,c41ed941f0cd4cdd159ab11d1aabbe046189567d681b8e2a426d452cfac35d13,"SELECT sc.full_name
+FROM superhero_core sc
+JOIN superhero_ext_core sec ON sc.id = sec.id
+LEFT JOIN superhero_ext_race ser ON sec.id = ser.id
+JOIN race r ON ser.race_id = r.id
+WHERE r.race = 'Vampire'",OK,1,0.5574579990934581,superhero,vsplit+junction
+390,superhero__vsplit+junction,784,qwen2.5-coder:7b,M2,60068cdb79f8748865b8515d5f53bd8f9067045af44e893c4a02e2792ff6199e,"SELECT superhero_name, full_name 
+FROM superhero 
+JOIN race ON superhero.race_id = race.id 
+WHERE race.race = 'Vampire'",OK,0,0.4532080001808936,superhero,vsplit+junction
+391,superhero__vsplit+junction,788,qwen2.5-coder:7b,M0,751fc93d50e238b5904b55504c57463f514bab26f0f822b9fe3412e21db03913,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+JOIN superhero_ext_core AS T3 ON T2.id = T3.id 
+JOIN publisher AS T4 ON T3.publisher_id = T4.id 
+WHERE T4.publisher_name = 'Marvel Comics'",OK,0,0.5794579992652871,superhero,vsplit+junction
+392,superhero__vsplit+junction,788,qwen2.5-coder:7b,M1,751968b1b97926a1d7c607d4e28c8a43f6f5214eb9b70a0960026b6ca5194686,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM superhero_core AS T1 
+INNER JOIN superhero_ext_core AS T2 ON T1.id = T2.id 
+INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id 
+WHERE T3.publisher_name = 'Marvel Comics'",ERROR,0,0.2699169999687001,superhero,vsplit+junction
+393,superhero__vsplit+junction,788,qwen2.5-coder:7b,M2,80c8f572c98b1ea6d51111793904e62890fb4f9df9841ef6078619aa0af3dace,SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM gender AS T1 INNER JOIN superhero AS T2 ON T1.id = T2.gender_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = 'Marvel Comics',OK,0,0.5409170007624198,superhero,vsplit+junction
+394,superhero__vsplit+junction,803,qwen2.5-coder:7b,M0,f9e076d4d142da1abc57420e1c5653cd8ee3980aabdbcb99ad7f6cea3366a178,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.30737500128452666,superhero,vsplit+junction
+395,superhero__vsplit+junction,803,qwen2.5-coder:7b,M1,fdc44df02239a2fb8828c747d5c882da5be7fc4fba15c898f48d47c8ef0dbc06,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.3054999997402774,superhero,vsplit+junction
+396,superhero__vsplit+junction,803,qwen2.5-coder:7b,M2,a7153b5bb8b701514303b2fb70a4214a9409b1b7963cfa05918976ec553a9224,SELECT id FROM superpower WHERE power_name = 'cryokinesis',OK,0,0.16691699966031592,superhero,vsplit+junction
+397,superhero__vsplit+junction,804,qwen2.5-coder:7b,M0,facb3f8ef210669ab16fff1f2ea198ff660aa143ebf3a58feeb45d1835417ad4,SELECT superhero_name FROM superhero_core WHERE id = 294,OK,1,0.28691699844785035,superhero,vsplit+junction
+398,superhero__vsplit+junction,804,qwen2.5-coder:7b,M1,298edb11361cbb06003cecc6fa5bcf5b79d81a5a86317d45b739341e3998be4a,SELECT superhero_name FROM superhero_core WHERE id = 294,OK,1,0.38420800046878867,superhero,vsplit+junction
+399,superhero__vsplit+junction,804,qwen2.5-coder:7b,M2,318d1878f1af4a8b8fbfff219c69d1f66ca3352bb86ffb692ebaf6de290c9ed2,SELECT superhero_name FROM superhero WHERE id = 294,OK,1,0.23504199998569675,superhero,vsplit+junction
+400,superhero__vsplit+junction,805,qwen2.5-coder:7b,M0,0ccd2739c296c69c1d7c4cd4e3b0f0b1a4f6837c318fdcd767261921e4fb75ef,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+JOIN superhero_ext_core AS T2 ON T1.id = T2.id 
+WHERE T2.weight_kg IS NULL OR T2.weight_kg = 0",OK,0,0.7306250008696225,superhero,vsplit+junction
+401,superhero__vsplit+junction,805,qwen2.5-coder:7b,M1,777070dbd77d03ce7a9ef0bec8002fbf542c8e8dca45fa018f01a0610a1d46ce,"SELECT T1.full_name 
+FROM superhero_core AS T1 
+LEFT JOIN superhero_ext_core AS T2 ON T1.id = T2.id 
+WHERE T2.weight_kg IS NULL OR T2.weight_kg = 0",OK,0,0.6046670005162014,superhero,vsplit+junction
+402,superhero__vsplit+junction,805,qwen2.5-coder:7b,M2,281892b6f119b86d2be9c7da4510a716b74b1641abf44d8fea456e3ce841e8ca,SELECT full_name FROM superhero WHERE weight_kg IS NULL OR weight_kg = 0,OK,0,0.4762499993375968,superhero,vsplit+junction
+403,superhero__vsplit+junction,808,qwen2.5-coder:7b,M0,48c6812d2400e71db06bc62919f060c81ac1c52fdf89d40782f8c875f8a9028f,"SELECT T3.race 
+FROM superhero_ext_core AS T1 
+INNER JOIN superhero_ext_race AS T2 ON T1.id = T2.id 
+INNER JOIN race AS T3 ON T2.race_id = T3.id 
+WHERE T1.weight_kg = 108 AND T1.height_cm = 188",OK,1,0.37641699964297004,superhero,vsplit+junction
+404,superhero__vsplit+junction,808,qwen2.5-coder:7b,M1,890158e7e58ec46131e25a87eca89e0d52cf7784bf1d5c82afda35a2a981a74e,"SELECT r.race
+FROM race r
+JOIN superhero_ext_race ser ON r.id = ser.race_id
+JOIN superhero_ext_core sec ON ser.id = sec.id
+WHERE sec.weight_kg = 108 AND sec.height_cm = 188",OK,1,0.40433299909636844,superhero,vsplit+junction
+405,superhero__vsplit+junction,808,qwen2.5-coder:7b,M2,2f315f82fb6219c1d582ccf8797424a7d33d6e0825745c2cee0ea241b18b7982,SELECT T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.weight_kg = 108 AND T1.height_cm = 188,OK,1,0.3244580002501607,superhero,vsplit+junction
+406,superhero__vsplit+junction,814,qwen2.5-coder:7b,M0,b35e23f39394b606ae73b6d0c1b9f5081d8c39a85d1ed5e0ce8f49f9cf200f36,"SELECT c.colour
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.skin_colour_id
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,1.0192499994445825,superhero,vsplit+junction
+407,superhero__vsplit+junction,814,qwen2.5-coder:7b,M1,17af01b04fe67085c887807938e85fc28451701d44a5a4231ab442f382977075,"SELECT c.colour
+FROM colour c
+JOIN superhero_core sc ON c.id = sc.skin_colour_id
+JOIN hero_attribute ha ON sc.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.9350000000267755,superhero,vsplit+junction
+408,superhero__vsplit+junction,814,qwen2.5-coder:7b,M2,5ceb73c23aa11f0aa1ab6eae54c2edbaa3972753230da240b6ae56c7058c736d,"SELECT c.colour
+FROM colour c
+JOIN superhero s ON c.id = s.skin_colour_id
+JOIN hero_attribute ha ON s.id = ha.hero_id
+WHERE ha.attribute_value = 100",OK,1,0.8606669998698635,superhero,vsplit+junction
+409,superhero__vsplit+junction,824,qwen2.5-coder:7b,M0,161b5c1a915f1556917c7ac23b8061042c0e979f80541be838d4684f6ffbc503,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE sp.power_name = 'Wind Control'
+ORDER BY sc.superhero_name",OK,1,1.5381249995698454,superhero,vsplit+junction
+410,superhero__vsplit+junction,824,qwen2.5-coder:7b,M1,3f501e202ef50b9623e9558edc6e76788608b20e9b22fdf8f19288b33ab5a249,"SELECT sc.superhero_name
+FROM superhero_core sc
+JOIN hero_power hp ON sc.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE sp.power_name = 'Wind Control'
+ORDER BY sc.superhero_name",OK,1,1.552833000459941,superhero,vsplit+junction
+411,superhero__vsplit+junction,824,qwen2.5-coder:7b,M2,537a3d6a4313e13121c1921192811fd0f93108d2e9905c7a680b7ba562a83c63,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_power hp ON s.id = hp.hero_id
+JOIN superpower p ON hp.power_id = p.id
+WHERE p.power_name = 'Wind Control'
+ORDER BY s.superhero_name",OK,1,1.7452920001232997,superhero,vsplit+junction
+412,superhero__vsplit+junction,825,qwen2.5-coder:7b,M0,790e35298d1aea089d5ec91a3bd71463aacc4dfc4d8daa599ede631626a878f5,"SELECT T4.gender 
+FROM superpower AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.power_id 
+JOIN superhero_core AS T3 ON T2.hero_id = T3.id 
+JOIN gender AS T4 ON T3.gender_id = T4.id 
+WHERE T1.power_name = 'Phoenix Force'",OK,1,1.4957080002204748,superhero,vsplit+junction
+413,superhero__vsplit+junction,825,qwen2.5-coder:7b,M1,9ba450f10136138547f396edecb612c74ede8973ee022e7e99924e206fbce4b4,"SELECT T4.gender
+FROM superpower AS T1
+INNER JOIN hero_power AS T2 ON T1.id = T2.power_id
+INNER JOIN superhero_core AS T3 ON T2.hero_id = T3.id
+INNER JOIN gender AS T4 ON T3.gender_id = T4.id
+WHERE T1.power_name = 'Phoenix Force'",OK,1,1.383124999847496,superhero,vsplit+junction
+414,superhero__vsplit+junction,825,qwen2.5-coder:7b,M2,840d43305b5f407ac266fd87e0ab4226856c163ccb20b82b19d8dba1bc133478,"SELECT T4.gender 
+FROM superhero AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+JOIN superpower AS T3 ON T2.power_id = T3.id 
+JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T3.power_name = 'Phoenix Force'",OK,1,1.7623749990889337,superhero,vsplit+junction
+415,superhero__vsplit+junction,831,qwen2.5-coder:7b,M0,237088f63b81537a32644dce3b50f2b01edfaa2da082b8384d09681688730cfc,SELECT T1.colour FROM colour AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.eye_colour_id WHERE T2.superhero_name = 'Abomination',OK,1,0.395042001400725,superhero,vsplit+junction
+416,superhero__vsplit+junction,831,qwen2.5-coder:7b,M1,ddb4f720c08f04948fcfcc6e69a9e4506b437c0886fd6b095cade94d2d5d25ea,SELECT T1.colour FROM colour AS T1 INNER JOIN superhero_core AS T2 ON T1.id = T2.eye_colour_id WHERE T2.superhero_name = 'Abomination',OK,1,0.5273339993436821,superhero,vsplit+junction
+417,superhero__vsplit+junction,831,qwen2.5-coder:7b,M2,55366c516882529851845e5d86851d274163584a0eeda486dc6f300bab078b80,SELECT T3.colour FROM superhero AS T1 INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T1.superhero_name = 'Abomination',OK,1,0.30345799859787803,superhero,vsplit+junction
+418,superhero__vsplit+junction,834,qwen2.5-coder:7b,M0,3730f859a5615f2989cfb118ef0e2ab5b67de4507c59d186986111aca59ec954,"SELECT CAST(SUM(CASE WHEN T3.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.publisher_id) AS percentage
+FROM superhero_ext_core AS T1
+JOIN publisher AS T2 ON T1.publisher_id = T2.id
+JOIN superhero_core AS T3 ON T1.id = T3.id
+WHERE T2.publisher_name = 'George Lucas'",ERROR,0,0.2982079986395547,superhero,vsplit+junction
+419,superhero__vsplit+junction,834,qwen2.5-coder:7b,M1,7d33954c8871857abad9730451208bc27ec9a697887c1b006a1c35d053bfa4de,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM gender AS T1 
+INNER JOIN superhero_core AS T2 ON T1.id = T2.gender_id 
+INNER JOIN superhero_ext_core AS T3 ON T2.id = T3.id 
+INNER JOIN publisher AS T4 ON T3.publisher_id = T4.id 
+WHERE T4.publisher_name = 'George Lucas'",OK,1,0.4746249996969709,superhero,vsplit+junction
+420,superhero__vsplit+junction,834,qwen2.5-coder:7b,M2,88076e335d7b47216954271a07d734093395ed68442a528f85ad6912d23ad898,"SELECT CAST(SUM(CASE WHEN T1.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage
+FROM gender AS T1
+JOIN superhero AS T2 ON T1.id = T2.gender_id
+JOIN publisher AS T3 ON T2.publisher_id = T3.id
+WHERE T3.publisher_name = 'George Lucas'",OK,1,0.44891600009577814,superhero,vsplit+junction
