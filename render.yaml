@@ -1,0 +1,13 @@
+# Render Blueprint: free online demo of the ViewShield dashboard (Replay mode, BIRD only).
+services:
+  - type: web
+    name: viewshield
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run kashyap/dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: VIEWSHIELD_HOSTED
+        value: "1"

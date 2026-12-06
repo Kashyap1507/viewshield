@@ -8,3 +8,8 @@ data/*.duckdb
 bird/
 results/*.png
 .DS_Store
+# small BIRD databases are committed for the online (Render) demo
+!data/california_schools.sqlite
+!data/superhero.sqlite
+!data/california_schools__*.sqlite
+!data/superhero__*.sqlite

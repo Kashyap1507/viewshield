@@ -1,8 +1,8 @@
-duckdb
-sqlglot
-pandas
-matplotlib
-streamlit
-requests
-pyyaml
-pytest
+duckdb==2.0.0
+matplotlib==3.11.2
+pandas==3.1.0
+pytest==9.2.0
+PyYAML==6.0.3
+requests==2.34.2
+sqlglot==30.29.0
+streamlit==1.66.1
