@@ -16,6 +16,9 @@ Tabs:
 
 The config file can be overridden with the VIEWSHIELD_CONFIG environment variable
 (used by the tests).
+
+Set VIEWSHIELD_HOSTED=1 for the online (Render) demo: Replay only, and databases whose
+SQLite file is not deployed (TPC-H, ~9 GB) are hidden from the sidebar.
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ from kashyap.report import accuracy_chart, overhead_chart, overhead_table  # noq
 from riyaz.evaluator import ask_question, results_match, summary  # noqa: E402
 from riyaz.executor import run_sql  # noqa: E402
 
+HOSTED = os.environ.get("VIEWSHIELD_HOSTED") == "1"
 MODES = ["M0", "M1", "M2"]
 MODE_TITLES = {"M0": "M0 · refactored tables", "M1": "M1 · tables + change note",
                "M2": "M2 · ViewShield views"}
@@ -117,6 +121,8 @@ def main():
 
     # ---- sidebar ---------------------------------------------------------------
     dbs = query(rdb, "SELECT name, sqlite_path FROM database ORDER BY source, name")
+    if HOSTED and not dbs.empty:
+        dbs = dbs[dbs["sqlite_path"].map(lambda p: Path(p).exists())]
     if dbs.empty:
         st.warning("No databases yet. Run `python run.py init`, `load` and `refactor`.")
         return
@@ -132,8 +138,13 @@ def main():
                            format_func=lambda v: v.split("__", 1)[-1])
         model = st.selectbox("Model", cfg.get("models", ["qwen2.5-coder:7b"]))
         engine = st.selectbox("Engine", cfg.get("engines", ["sqlite", "duckdb"]))
-        live = st.radio("LLM", ["Replay", "Live"], horizontal=True,
-                        help="Replay uses cached answers only (Ollama may be off).") == "Live"
+        if HOSTED:
+            live = False
+            st.caption("Online demo: Replay mode only (cached LLM answers). "
+                       "Pick one of the listed BIRD questions.")
+        else:
+            live = st.radio("LLM", ["Replay", "Live"], horizontal=True,
+                            help="Replay uses cached answers only (Ollama may be off).") == "Live"
     vrow = variants[variants["variant_id"] == vid].iloc[0]
     variant = load_variant(vrow["path"])
     base_db = dbs[dbs["name"] == db].iloc[0]["sqlite_path"]
@@ -166,7 +177,8 @@ def main():
                         st.error(f"LLM call failed: {exc}")
                         continue
                     if res["status"] == "NOT_CACHED":
-                        st.info("No cached answer for this prompt. Switch to Live.")
+                        st.info("No cached answer for this prompt. "
+                                + ("Pick a listed BIRD question." if HOSTED else "Switch to Live."))
                         continue
                     correct, rows, ms, status = res["correct"], res["rows"], res["ms"], res["status"]
                     if engine == "duckdb" and res["sql"]:
