@@ -241,16 +241,35 @@ def main():
                     "check which of the three approaches still gets the right answer.")
         qs = query(rdb, "SELECT q_id, text, evidence, gold_sql FROM question WHERE db = ? "
                         "ORDER BY q_id", (db,))
-        typed = "✏️ Type my own question" + (" (Live AI only)" if HOSTED else "")
-        options = [f"{r.q_id}: {r.text}" for r in qs.itertuples()] + [typed]
-        pick = st.selectbox("Pick a sample question", options)
+        # ⭐ = questions where ViewShield was right and both other approaches were wrong.
+        wins = set(query(rdb, "SELECT q_id FROM run WHERE variant_id = ? AND model = ? "
+                              "GROUP BY q_id HAVING "
+                              "SUM(mode = 'M2' AND correct = 1) = 1 AND "
+                              "SUM(mode IN ('M0', 'M1') AND correct = 0) = 2",
+                         (vid, model)).get("q_id", pd.Series(dtype=str)).astype(str))
+        labels = [("⭐ " if str(r.q_id) in wins else "") + f"{r.q_id}: {r.text}"
+                  for r in qs.itertuples()]
+        typed = "✏️ Type my own question (Live AI)"
+        options = labels + ([] if HOSTED else [typed])
+        first_win = next((i for i, lab in enumerate(labels) if lab.startswith("⭐")), 0)
+        if wins:
+            st.caption("⭐ = a question where only ViewShield got the right answer. "
+                       "These are the best ones to show.")
+        pick = st.selectbox("Pick a sample question", options, index=first_win)
         chosen = None if pick == typed else qs.iloc[options.index(pick)]
         question = st.text_area("Question", value="" if chosen is None else chosen["text"],
-                                height=80)
-        evidence = st.text_input("Hint for the AI (optional)",
-                                 value="" if chosen is None else (chosen["evidence"] or ""),
-                                 help="Extra facts from the benchmark, e.g. what a column "
-                                      "abbreviation means.")
+                                height=80, disabled=HOSTED,
+                                placeholder="e.g. How many superheroes have blue eyes?")
+        evidence = st.text_input(
+            "Hint for the AI (optional)",
+            value="" if chosen is None else (chosen["evidence"] or ""), disabled=HOSTED,
+            placeholder="e.g. blue eyes refers to colour = 'Blue'",
+            help="Extra facts the AI cannot guess, for example how a value is spelled in "
+                 "the data ('Blue', not 'blue') or what a column abbreviation means.")
+        if chosen is None:
+            st.caption("💡 Tip: values in the data are case-sensitive. If your question "
+                       "names a value (a colour, a county, a publisher), put its exact "
+                       "spelling in the hint.")
         gold_sql = None if chosen is None else chosen["gold_sql"]
         if st.button("Ask all three ▶", type="primary", disabled=not question.strip()):
             cols = st.columns(3)

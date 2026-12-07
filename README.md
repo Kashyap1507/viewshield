@@ -2,6 +2,12 @@
 
 **COMP 8157 Advanced Database Topics, Team 6.** A research prototype that keeps LLM Text-to-SQL assistants working after a database is refactored.
 
+## Live demo
+
+- **Online:** <https://viewshield.onrender.com>. It shows saved AI answers and opens in any browser.
+- **Laptop, with live AI:** run `bash start_demo.sh`, then open <http://localhost:8501>.
+- **Presenter guide:** [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
+
 ## Summary
 
 Text-to-SQL assistants are prompted with a database schema. When the database is refactored without losing data (tables split, renamed, keys moved), questions that used to work start failing, because the model now sees a schema it was never tuned for.
