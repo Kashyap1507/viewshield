@@ -167,11 +167,11 @@ def test_dashboard_renders_in_replay_mode(tmp_path, monkeypatch):
     at = AppTest.from_file(str(ROOT / "kashyap" / "dashboard.py"), default_timeout=60)
     at.run()
     assert not at.exception
-    assert [t.label for t in at.tabs] == ["Ask a question", "Experiment results",
-                                          "Views & losslessness"]
+    assert [t.label for t in at.tabs] == ["💬 Try a question", "📊 Results",
+                                          "🔍 What changed"]
     # Ask in replay mode with an empty cache -> informative message, no crash.
-    picker = next(s for s in at.selectbox if s.label == "BIRD question")
+    picker = next(s for s in at.selectbox if s.label == "Pick a sample question")
     picker.select("1: How many rows?").run()
     at.button[0].click().run()
     assert not at.exception
-    assert any("No cached answer" in i.value for i in at.info)
+    assert any("No saved answer" in i.value for i in at.info)
