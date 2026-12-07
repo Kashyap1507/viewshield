@@ -171,7 +171,7 @@ def test_dashboard_renders_in_replay_mode(tmp_path, monkeypatch):
                                           "🔍 What changed"]
     # Ask in replay mode with an empty cache -> informative message, no crash.
     picker = next(s for s in at.selectbox if s.label == "Pick a sample question")
-    picker.select("1: How many rows?").run()
+    picker.select(0).run()
     at.button[0].click().run()
     assert not at.exception
     assert any("No saved answer" in i.value for i in at.info)

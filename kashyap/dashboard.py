@@ -241,22 +241,12 @@ def main():
                     "check which of the three approaches still gets the right answer.")
         qs = query(rdb, "SELECT q_id, text, evidence, gold_sql FROM question WHERE db = ? "
                         "ORDER BY q_id", (db,))
-        # ⭐ = questions where ViewShield was right and both other approaches were wrong.
-        wins = set(query(rdb, "SELECT q_id FROM run WHERE variant_id = ? AND model = ? "
-                              "GROUP BY q_id HAVING "
-                              "SUM(mode = 'M2' AND correct = 1) = 1 AND "
-                              "SUM(mode IN ('M0', 'M1') AND correct = 0) = 2",
-                         (vid, model)).get("q_id", pd.Series(dtype=str)).astype(str))
-        labels = [("⭐ " if str(r.q_id) in wins else "") + f"{r.q_id}: {r.text}"
-                  for r in qs.itertuples()]
-        typed = "✏️ Type my own question (Live AI)"
-        options = labels + ([] if HOSTED else [typed])
-        first_win = next((i for i, lab in enumerate(labels) if lab.startswith("⭐")), 0)
-        if wins:
-            st.caption("⭐ = a question where only ViewShield got the right answer. "
-                       "These are the best ones to show.")
-        pick = st.selectbox("Pick a sample question", options, index=first_win)
-        chosen = None if pick == typed else qs.iloc[options.index(pick)]
+        typed = -1  # sentinel option: type your own question (Live AI)
+        options = list(range(len(qs))) + ([] if HOSTED else [typed])
+        pick = st.selectbox("Pick a sample question", options,
+                            format_func=lambda i: "✏️ Type my own question (Live AI)"
+                            if i == typed else qs.iloc[i]["text"])
+        chosen = None if pick == typed else qs.iloc[pick]
         question = st.text_area("Question", value="" if chosen is None else chosen["text"],
                                 height=80, disabled=HOSTED,
                                 placeholder="e.g. How many superheroes have blue eyes?")
@@ -272,6 +262,16 @@ def main():
                        "spelling in the hint.")
         gold_sql = None if chosen is None else chosen["gold_sql"]
         if st.button("Ask all three ▶", type="primary", disabled=not question.strip()):
+            if gold_sql:
+                gold = run_sql(base_db, gold_sql, "sqlite", cfg.get("timeout_s", 30))
+                if gold["status"] == "OK" and gold["rows"] is not None:
+                    with st.container(border=True):
+                        st.markdown("**🎯 Expected answer** (from the benchmark answer key)")
+                        g = pd.DataFrame(gold["rows"])
+                        g.columns = (["Answer"] if g.shape[1] == 1 else
+                                     [f"Column {i + 1}" for i in range(g.shape[1])])
+                        st.dataframe(g, hide_index=True, width="stretch",
+                                     height=min(38 + 35 * len(g), 220))
             cols = st.columns(3)
             verdicts = {}
             for col, mode in zip(cols, MODES):

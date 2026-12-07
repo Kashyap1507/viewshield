@@ -28,9 +28,10 @@ We compare three approaches:
 ## Demo steps (5 minutes)
 
 1. **Sidebar:** Database = *California Schools*, change = *A table split into two*.
-2. **💬 Try a question:** the ⭐ question is already selected. Click **Ask all three ▶**.
-   🔴 and 🟡 are **wrong**, 🔵 ViewShield is **correct**. Open *SQL the AI wrote* in each
-   card to show why.
+2. **💬 Try a question:** pick *"What is the unabbreviated mailing street address of the
+   school with the highest FRPM count for K-12 students?"* and click **Ask all three ▶**.
+   The 🎯 Expected answer box shows the right result; 🔴 and 🟡 are **wrong**, 🔵
+   ViewShield is **correct**. Open *SQL the AI wrote* in each card to show why.
 3. **🔍 What changed:** read the change, open a view, click **Run the check ✔**:
    "No data lost".
 4. **📊 Results:** the three score cards and the chart.
