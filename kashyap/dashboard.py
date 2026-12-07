@@ -290,7 +290,10 @@ def main():
                     else:
                         st.info("Answer not checked (no reference answer).")
                     if rows is not None:
-                        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
+                        table = pd.DataFrame(rows)
+                        table.columns = (["Answer"] if table.shape[1] == 1 else
+                                         [f"Column {i + 1}" for i in range(table.shape[1])])
+                        st.dataframe(table, hide_index=True, width="stretch",
                                      height=min(38 + 35 * len(rows), 220))
                     elif res["error"]:
                         st.caption(f"Error: {res['error']}")
@@ -300,7 +303,7 @@ def main():
                     with st.expander("What the AI was shown"):
                         st.code(res["prompt"], language="sql")
             right = [MODE_INFO[m][0] for m in MODES if verdicts.get(m) == 1]
-            if verdicts:
+            if any(v is not None for v in verdicts.values()):
                 if right:
                     st.markdown(f"**Got it right:** {', '.join(right)}.")
                 else:
