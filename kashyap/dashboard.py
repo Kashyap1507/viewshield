@@ -216,8 +216,6 @@ def main():
                               format_func=lambda e: ENGINE_NAMES.get(e, e))
         if HOSTED:
             live = False
-            st.info("**Online demo:** shows saved AI answers. Pick one of the sample "
-                    "questions.", icon="💾")
         else:
             live = st.radio("5 · Answers from", ["Saved answers", "Live AI"],
                             horizontal=True,
