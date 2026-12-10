@@ -1,0 +1,535 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.multipart}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{microtype}
+
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{E69F00}
+\definecolor{cC}{HTML}{009E73}
+\definecolor{cD}{HTML}{CC79A7}
+\newcommand{\tn}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{ViewShield: Restoring Logical Data Independence for LLM-Based Text-to-SQL with a Stable View Layer}
+
+\author{\IEEEauthorblockN{Karthick Hariharan}
+\IEEEauthorblockA{\textit{School of Computer Science} \\
+\textit{University of Windsor}\\
+Windsor, Canada \\
+harihark@uwindsor.ca}
+\and
+\IEEEauthorblockN{Riyaz Mohammad}
+\IEEEauthorblockA{\textit{School of Computer Science} \\
+\textit{University of Windsor}\\
+Windsor, Canada \\
+moham5q1@uwindsor.ca}
+\and
+\IEEEauthorblockN{Kashyap Rajivbhai Patel}
+\IEEEauthorblockA{\textit{School of Computer Science} \\
+\textit{University of Windsor}\\
+Windsor, Canada \\
+patel7cd@uwindsor.ca}
+}
+
+\maketitle
+
+\begin{abstract}
+LLM-based Text-to-SQL assistants are prompted with a database's physical schema, so a lossless refactoring such as splitting a table, abbreviating column names or moving a foreign key into its own table changes the schema the model reads, although no data is lost. We present ViewShield, a system that restores logical data independence for such assistants. ViewShield rewrites a database with five refactoring operators, generates for every replaced table a SQL view with the original name and columns, composes these views across operator chains, and proves each variant lossless on the data with a two-way \tn{EXCEPT} and a row-count check. It then compares three prompting modes on the same questions: the refactored tables (M0), the tables with a plain-English change note (M1), and the view layer (M2). On 40 BIRD questions over seven refactored variants of two databases, with qwen2.5-coder:7b served locally, M2 produced identical SQL and an identical verdict on every variant, whereas 10--15\% of verdicts under M0 and M1 depended on which refactoring had been applied. On california\_schools, whose 49-column \tn{schools} table was refactored, accuracy fell from 40\% under the views to 25--30\% on the refactored tables, and the change note did not recover it; on superhero no loss was measurable. All 127 executable M2 queries returned the same rows through the views as on the original database. On TPC-H at scale factor 1, the views cost nothing for renames, a median of 1.02--1.34$\times$ for splits and junction tables, and a median of 3.74$\times$ on DuckDB when a lookup table is folded into the table that references it.
+\end{abstract}
+
+\begin{IEEEkeywords}
+logical data independence, database views, schema evolution, text-to-SQL, large language models, database refactoring
+\end{IEEEkeywords}
+
+\section{Introduction}
+Logical data independence is the promise that applications keep working when the logical schema of a database changes, because they read a stable external schema of views rather than the stored tables~\cite{codd1970,ansisparc1975}. Relational systems have kept this promise since the 1970s: a query on a view is rewritten by query modification into a query on the base tables, and the application never notices that the tables underneath have changed~\cite{stonebraker1975}.
+
+Natural-language interfaces to databases are now built differently. An LLM-based Text-to-SQL assistant receives the database schema in its prompt, together with the user's question, and writes the SQL query itself~\cite{rajkumar2022,li2023bird,pourreza2023din,gao2024dail}. Benchmarks such as Spider~\cite{yu2018spider} and BIRD~\cite{li2023bird} measure how well a model maps questions to that schema, and the schema in the prompt is usually read directly from the catalog. When a database administrator refactors the database~\cite{ambler2006}, for example by renaming \tn{schools} to \tn{schl} with abbreviated column names, or by splitting a wide table into two narrower ones, the model is suddenly shown a schema it has never seen. The data has not changed, yet questions that used to be answered correctly may now fail. Robustness studies have shown that Text-to-SQL models are sensitive to exactly such perturbations of the database~\cite{chang2023drspider}.
+
+The classical remedy is to place a stable external schema of views in front of the refactored tables. Whether this remedy also protects an LLM assistant, and at what run-time cost, has not been measured. A view layer could fail to help, because a strong model may adapt to the new schema on its own; it could also be too expensive, because every query must now be answered through views.
+
+We built ViewShield to answer these questions experimentally. The paper makes the following contributions:
+\begin{itemize}
+\item \textbf{Lossless refactoring with automatic views.} Five refactoring operators rewrite a SQLite database and emit, for every replaced table, a view with the original name, columns and column order. Operators compose, and the views of a chain are composed with them (Section~\ref{sec:system} and Section~\ref{sec:views}).
+\item \textbf{Verification on the data.} A two-way \tn{EXCEPT} with row counts proves each variant lossless before it is used, so the view layer is exact by test, not only by construction (Section~\ref{sec:views}).
+\item \textbf{A controlled three-mode comparison.} The same question is asked with the refactored tables (M0), the tables plus a change note (M1), or the view layer (M2), with one prompt template, greedy decoding, a read-only SQL guard and a hash-keyed response cache (Section~\ref{sec:system}).
+\item \textbf{An experimental study.} On 40 BIRD dev questions and seven variants of two databases we measure accuracy and stability, and on the 22 TPC-H queries we measure the cost of views on SQLite and DuckDB (Section~\ref{sec:eval}).
+\end{itemize}
+
+The main findings are as follows. The view layer makes the assistant independent of the refactoring: M2 produced the same SQL for a question on every variant, and every executable M2 query returned the same rows as on the original database. Without views, 10--15\% of question outcomes changed with the choice of refactoring, including questions that do not read a refactored table. Whether this instability also costs accuracy depends on the schema: on california\_schools the refactored tables lost 10--15 points, on superhero they lost none. A natural-language change note did not reliably help. Views are free for renames and cheap for splits and junction tables, but a lookup merge, whose view must rebuild a table with \tn{DISTINCT} and \tn{UNION}, makes DuckDB several times slower.
+
+\section{Background and Problem Definition}
+\subsection{Views and Logical Data Independence}
+The ANSI/SPARC architecture separates an external level of user views from the conceptual and internal levels~\cite{ansisparc1975}. A view is a named query. When a query references it, the engine substitutes the definition and optimizes the result as a whole~\cite{stonebraker1975,pirahesh1992}. Read-only queries over views can therefore always be answered, whereas updates through views are restricted~\cite{bancilhon1981}. A Text-to-SQL assistant only issues \tn{SELECT} statements, so ViewShield needs read-only views only.
+
+\subsection{LLM-Based Text-to-SQL}
+Current systems place the schema as \tn{CREATE TABLE} statements in the prompt, optionally followed by external knowledge, and ask the model for one query~\cite{rajkumar2022,pourreza2023din,gao2024dail}. BIRD~\cite{li2023bird} supplies such knowledge as an \emph{evidence} string per question and scores a prediction by \emph{execution accuracy} (EX): a prediction is correct if its result equals the result of the gold query. Prompting systems add schema linking, decomposition, candidate selection and self-correction~\cite{pourreza2023din,li2023resdsql,talaei2024chess}, but all of them still read whatever schema they are given.
+
+\subsection{Refactoring Model}
+Let $S$ be a schema with instance $D$. A refactoring $f$ maps $S$ to a new schema $S'$ and $D$ to $D' = f(D)$. It replaces a set $R(f) \subseteq S$ of tables by new tables and leaves the other tables of $S$ unchanged. We call $f$ \emph{lossless} if for every replaced table $T \in R(f)$ there is a query $V_T$ over $S'$ such that
+\begin{equation}
+V_T(D') = T(D) \quad \text{as multisets.}
+\label{eq:lossless}
+\end{equation}
+The \emph{external schema} $E(f)$ consists of the views $V_T$ named $T$, for all $T \in R(f)$, together with the untouched tables. By (\ref{eq:lossless}), $E(f)$ has the same tables, columns and contents as $S$.
+
+\subsection{Problem Statement}
+Given $S$, $D$, a chain of operators $f = f_k \circ \dots \circ f_1$, a set of natural-language questions $Q$ with gold queries over $S$, and an LLM $M$, ViewShield must
+\begin{enumerate}
+\item construct $S'$, $D'$ and the views of $E(f)$ automatically, for every chain;
+\item verify (\ref{eq:lossless}) on $D'$ for every replaced table;
+\item measure the execution accuracy of $M$ on $Q$ when the prompt shows $S'$ (M0), $S'$ plus a description of $f$ (M1), or $E(f)$ (M2), with every generated query executed on $D'$; and
+\item measure the run time of answering queries through $E(f)$ rather than on $S'$.
+\end{enumerate}
+M2 shows the model the original schema, so if (\ref{eq:lossless}) holds, M2 accuracy is the accuracy the assistant had before the refactoring. The difference between M0 and M2 is the accuracy a refactoring costs; the difference between M1 and M0 is what a description of the change recovers. The problem is difficult for three reasons: (i) every operator must come with a view that is provably exact, including NULLs and duplicates; (ii) operators are applied in chains, so a later operator may rewrite a table that an earlier view reads; and (iii) the effect of a schema on an LLM is not monotone, so accuracy and stability must be measured, not assumed.
+
+\section{The ViewShield System}
+\label{sec:system}
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the architecture. The \emph{loader} generates TPC-H~\cite{tpch} with DuckDB's \tn{dbgen} and copies the BIRD databases; every database exists as a SQLite file and as a DuckDB copy. The \emph{refactoring engine} applies an operator chain from the configuration, writes the variant $S'$ together with the views of $E(f)$ into a new SQLite file, and stores a JSON description of the changes. The \emph{checker} verifies the variant. The \emph{question-answering} component builds the prompt for each mode, calls the model, guards and executes the generated SQL, and grades the result. The \emph{profiler} times TPC-H queries on base tables and through views. All metadata and outcomes are stored in one SQLite results database (Table~\ref{tab:resultsdb}), from which a report and a Streamlit dashboard are generated.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=0.95cm},
+  st/.style={box, fill=cA!8, text width=3.0cm},
+  qa/.style={box, fill=cB!10, text width=2.35cm},
+  db/.style={box, fill=cC!10, text width=3.3cm},
+  arr/.style={-{Latex[length=2mm]}, thick}]
+\node[box, fill=gray!8, text width=2.6cm] (cfg) {\textbf{config.yaml}\\databases, operator chains, models, modes, engines, seed};
+\node[st, right=0.45cm of cfg] (load) {\textbf{Loader}\\TPC-H via DuckDB \tn{dbgen};\\BIRD dev databases;\\20 questions per DB};
+\node[st, right=0.45cm of load] (ref) {\textbf{Refactoring engine}\\chain $f$: rename, vsplit, junction, lookup\_merge, subtype\_merge\\$\rightarrow S'$ + views $E(f)$};
+\node[st, right=0.45cm of ref] (chk) {\textbf{Checker}\\two-way \tn{EXCEPT}\\+ row counts per $T\in R(f)$;\\only lossless variants};
+\draw[arr] (cfg) -- (load); \draw[arr] (load) -- (ref); \draw[arr] (ref) -- (chk);
+
+\node[qa, below=1.05cm of load, xshift=-0.9cm] (prompt) {\textbf{Prompt builder}\\M0: $S'$\\M1: $S'$ + change note\\M2: $E(f)$};
+\node[qa, right=0.35cm of prompt] (cache) {\textbf{LLM + cache}\\sha256(model, prompt)\\$\rightarrow$ Ollama\\qwen2.5-coder:7b};
+\node[qa, right=0.35cm of cache] (guard) {\textbf{Guard + executor}\\sqlglot: one read-only query; run on $D'$, 30\,s};
+\node[qa, right=0.35cm of guard] (grade) {\textbf{Evaluator}\\BIRD EX vs.\ gold rows on $D$};
+\draw[arr] (prompt) -- (cache); \draw[arr] (cache) -- (guard); \draw[arr] (guard) -- (grade);
+\node[qa, right=0.6cm of grade, text width=2.6cm] (prof) {\textbf{Cost profiler}\\TPC-H queries: base vs.\ view; SQLite, DuckDB; median of 5};
+
+\node[draw, dashed, rounded corners=3pt, fit=(prompt)(grade), inner sep=5pt, label={[font=\footnotesize, anchor=south west]north west:{Question answering (per variant $\times$ question $\times$ mode)}}] (qabox) {};
+\draw[arr] (chk.south) -- (prof.north);
+\draw[arr] ([xshift=-0.6cm]chk.south) -- ++(0,-0.38) -| ([xshift=-1.0cm]qabox.north east);
+\node[db, below=0.75cm of qabox, text width=11.2cm, xshift=1.6cm] (res) {\textbf{results.db} (SQLite): \tn{database}, \tn{question}, \tn{variant}, \tn{view\_def}, \tn{model}, \tn{run}, \tn{llm\_cache}, \tn{cost\_run} $\;\rightarrow\;$ report charts, CSV exports, Streamlit dashboard};
+\draw[arr] (qabox.south) -- (qabox.south |- res.north);
+\draw[arr] (prof.south) -- (prof.south |- res.north);
+\end{tikzpicture}
+\caption{Architecture of ViewShield. The refactoring engine produces a variant together with its stable external schema, and the checker admits only lossless variants. The three prompting modes differ only in the schema part of the prompt. All variants, runs, model responses and timings are stored in one results database.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Data Model and Loading}
+TPC-H is generated with DuckDB's \tn{tpch} extension and copied to SQLite, with \tn{DECIMAL} columns cast to \tn{DOUBLE} and primary and foreign keys declared; the loader verifies the row counts of all eight tables. BIRD databases are copied unchanged, and a DuckDB copy is created for each. Questions are sampled per database with a fixed seed and stored with their evidence, gold query and difficulty. Table~\ref{tab:resultsdb} summarizes the results database.
+
+\begin{table}[t]
+\caption{Tables of the ViewShield results database.}
+\label{tab:resultsdb}
+\centering
+\footnotesize
+\begin{tabular}{@{}l p{3.55cm} p{2.05cm}@{}}
+\toprule
+Table & Contents & Key \\
+\midrule
+\tn{database} & name, source, SQLite and DuckDB paths & name \\
+\tn{question} & text, evidence, gold SQL, difficulty & q\_id \\
+\tn{variant} & database, operator chain, path, lossless verdict & variant\_id \\
+\tn{view\_def} & generated SQL of every view & (variant, table) \\
+\tn{model} & Ollama model tag & name \\
+\tn{run} & generated SQL, status, correctness, execution time & unique (variant, q, model, mode) \\
+\tn{llm\_cache} & model response & sha256(model, prompt) \\
+\tn{cost\_run} & engine, TPC-H query, path (base/view), median time, join count, plan & cost\_id \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Refactoring Operators}
+Each operator has a precondition that guarantees losslessness; if no table of the database satisfies it, the operator is skipped with a message. Among the qualifying tables, the operator picks the one with the most rows, with ties broken by name, so a variant can be rebuilt identically. Table~\ref{tab:ops} lists the operators and the views that undo them.
+\begin{itemize}
+\item \textbf{rename} replaces a table and all of its columns by abbreviated names. Its view is a projection with aliases.
+\item \textbf{vsplit} splits a table vertically into a \emph{core} and an \emph{ext} table that share the primary key. Its view joins them on the key.
+\item \textbf{junction} moves a single-column foreign key into a table (key, foreign key) that holds only the rows where the foreign key is not NULL. Its view is a \tn{LEFT JOIN}, which restores the NULLs.
+\item \textbf{lookup\_merge} folds a lookup table $L$ into the only table that references it and keeps the rows of $L$ that no row references in a separate table. Its view rebuilds $L$ as a \tn{DISTINCT} projection of the wide table united with the unreferenced rows; the precondition excludes dangling references, which would make the view invent rows.
+\item \textbf{subtype\_merge} merges tables with the same single-column key and no outgoing foreign keys into one table with a type column. Its view is a projection filtered on the type.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Refactoring operators, their preconditions and the views that undo them.}
+\label{tab:ops}
+\centering
+\footnotesize
+\begin{tabular}{@{}l p{2.75cm} p{2.6cm}@{}}
+\toprule
+Operator & Precondition & View $V_T$ \\
+\midrule
+rename & any table & projection with aliases \\
+vsplit & 1-column PK, $\geq 2$ non-key columns & join on the key \\
+junction & 1-column PK and a 1-column FK & \tn{LEFT JOIN} on the key \\
+lookup\_merge & $L$ referenced by exactly one FK, no dangling references & \tn{DISTINCT} projection $\cup$ unreferenced rows \\
+subtype\_merge & $\geq 2$ tables with the same 1-column key, no FKs & projection filtered on the type \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prompting Modes}
+A single template is used for all modes: the schema as \tn{CREATE TABLE} statements with keys, the BIRD evidence, the question, and the instruction to return one SQLite \tn{SELECT}. M0 lists the stored tables of $S'$. M1 appends a generated change note, for example: ``Table schools was split vertically into schools\_core (\ldots) and schools\_ext (\ldots); join them on CDSCode to get the original schools.'' M2 lists $E(f)$, i.e., the original tables with their original keys. Foreign keys that rebuilt tables now hold towards tables of $S'$ are deliberately not shown in M2, because they would leak the refactored schema. As a consequence, the M2 prompt of a question does not depend on the variant.
+
+\subsection{Execution, Caching and Grading}
+The model's answer is reduced to one SQL statement, which sqlglot~\cite{sqlglot} must parse as exactly one read-only query; anything else is \tn{REJECTED}. The query runs on a read-only connection to the variant under a 30\,s timeout, enforced by a progress handler in SQLite and by an interrupt in DuckDB. Each answer receives a status (OK, ERROR, TIMEOUT, REJECTED, NO\_SQL). An answer is correct if its status is OK and its result, as a set of tuples with floating-point values rounded to six decimals, equals the result of the gold query on the original database, following BIRD's EX rule~\cite{li2023bird}. Model calls use temperature~0 and seed~42. Every response is stored in \tn{llm\_cache} under the SHA-256 of model and prompt and looked up before any call, so a repeated prompt never reaches the model and a finished experiment can be replayed without it.
+
+\section{View Generation and Verification}
+\label{sec:views}
+\subsection{Composing Views Across an Operator Chain}
+Each operator returns, for every table it replaces, a view expressed over its own output tables. In a chain, a later operator may rewrite a table that an earlier view reads; in \tn{vsplit+junction}, for example, the junction operator moves a column out of \tn{superhero\_ext}, which the vsplit view of \tn{superhero} reads. ViewShield therefore keeps the views in a map from original table to definition and, after each operator, substitutes the new definitions into every view that reads a replaced table (Algorithm~\ref{alg:compose}). Views always refer to stored tables only, never to other views, so the engine sees one flat query per original table. Fig.~\ref{fig:example} shows the result for \tn{superhero}.
+
+\begin{algorithm}[t]
+\caption{View composition for an operator chain}
+\label{alg:compose}
+\begin{algorithmic}[1]
+\Require database $D$ with schema $S$; chain $f_1, \dots, f_k$
+\Ensure variant $D'$, views $\mathcal{V} = \{T \mapsto V_T\}$, change notes $N$
+\State $\mathcal{V} \gets \emptyset$; $N \gets [\,]$; $D' \gets D$
+\For{$i = 1$ to $k$}
+  \State $T_i \gets$ largest table of $D'$ meeting $\mathit{pre}(f_i)$
+  \If{no such $T_i$} \State \textbf{skip} $f_i$ and report it \EndIf
+  \State $(D', \{U \mapsto W_U\}, n_i) \gets f_i(D', T_i)$
+  \For{each view $V_T \in \mathcal{V}$ that reads a replaced $U$}
+    \State replace each reference to $U$ in $V_T$ by $W_U$
+  \EndFor
+  \For{each replaced $U$ that is a table of $S$}
+    \State $\mathcal{V}[U] \gets W_U$
+  \EndFor
+  \State append $n_i$ to $N$
+\EndFor
+\State create every $V_T$ in $D'$ as \tn{VIEW} $T$ with the column order of $S$
+\State \Return $D', \mathcal{V}, N$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  tb/.style={draw, rounded corners=1.5pt, align=left, inner sep=2.5pt, fill=cA!7},
+  vw/.style={draw, dashed, rounded corners=1.5pt, align=left, inner sep=2.5pt, fill=cC!9},
+  arr/.style={-{Latex[length=1.6mm]}}]
+\node[tb, text width=2.15cm, anchor=north west] (s) at (0,0) {\textbf{superhero} ($S$, 12 columns)\\id, superhero\_name, full\_name, gender\_id, eye/hair/skin\_colour\_id, race\_id, publisher\_id, alignment\_id, height\_cm, weight\_kg};
+\node[tb, text width=3.7cm, anchor=north west] (core) at (2.95,0) {\textbf{superhero\_core}: id, superhero\_name, full\_name, gender\_id, eye/hair/skin\_colour\_id};
+\node[tb, text width=3.7cm, below=0.12cm of core] (ext) {\textbf{superhero\_ext\_core}: id, publisher\_id, alignment\_id, height\_cm, weight\_kg};
+\node[tb, text width=3.7cm, below=0.12cm of ext] (race) {\textbf{superhero\_ext\_race}: id, race\_id (non-NULL rows only)};
+\draw[arr] (s.east |- ext.west) -- node[above, font=\tiny]{$f$} (ext.west);
+\node[vw, text width=7.6cm, anchor=north west] (v) at ($(s.south west)+(0,-0.3)$) {\textbf{VIEW superhero} $=$ \texttt{SELECT} c.id, c.superhero\_name, \ldots, r.race\_id, e.publisher\_id, \ldots\\
+\texttt{FROM} superhero\_core c \texttt{JOIN} superhero\_ext\_core e \texttt{ON} e.id $=$ c.id\\
+\hspace*{0.6cm}\texttt{LEFT JOIN} superhero\_ext\_race r \texttt{ON} r.id $=$ e.id};
+\end{tikzpicture}
+\caption{The variant \tn{vsplit+junction} of superhero. The stored tables $S'$ (top right) replace \tn{superhero}; the composed view (bottom) reads only stored tables and reproduces the original table, including the NULLs of \tn{race\_id}.}
+\label{fig:example}
+\end{figure}
+
+\subsection{Losslessness Verification}
+For each replaced table $T$, the checker attaches the original database read-only and evaluates
+\begin{equation}
+(T \setminus V_T) = \emptyset \;\wedge\; (V_T \setminus T) = \emptyset \;\wedge\; |T| = |V_T|,
+\label{eq:check}
+\end{equation}
+where $\setminus$ is SQL \tn{EXCEPT}. Because \tn{EXCEPT} works on sets, the row-count condition catches lost or added duplicates. A variant is admitted to the experiment only if (\ref{eq:check}) holds for all of its views, and the verdict is stored with the variant. A unit test confirms that a deliberately lossy variant is rejected. For a table with $n$ rows, (\ref{eq:check}) costs two set differences and two counts, $O(n \log n)$ with sorting or $O(n)$ with hashing, executed once per variant.
+
+\subsection{Measuring the Cost of the View Layer}
+For each TPC-H variant, the profiler runs every TPC-H query that reads a replaced table twice: on the original tables (\emph{base}) and on the views of the variant (\emph{view}), on SQLite and on DuckDB~\cite{raasveldt2019duckdb}. The 22 queries are written in DuckDB's dialect and translated to SQLite with sqlglot. Each measurement is one warm-up followed by the median of five runs, and the number of joins is read from the engine's query plan. Base timings are memoised, because they do not depend on the variant. A query that exceeds the 30\,s timeout is stored with an empty median rather than dropped. The \emph{overhead} of a query is the ratio of its view and base medians.
+
+\section{Implementation}
+ViewShield is a Python 3.11 code base of 3,119 lines in 15 files, using SQLite through the standard library, DuckDB, sqlglot, pandas, matplotlib and Streamlit. The model is qwen2.5-coder:7b~\cite{hui2024qwen25coder} served by Ollama~\cite{ollama}. A command-line interface exposes eight stages (\tn{init}, \tn{load}, \tn{refactor}, \tn{check}, \tn{profile}, \tn{run}, \tn{report}, \tn{ask}); every stage skips completed work, so it can be interrupted and resumed, and the uniqueness constraint of the \tn{run} table makes the experiment idempotent. All settings live in one configuration file. A Streamlit application shows the answers of M0, M1 and M2 side by side for any question, together with their prompts, the experiment results, and the views of each variant with an on-demand losslessness check; it can run in a replay mode that answers only from the cache. A suite of 42 unit tests covers every operator on TPC-H at scale factor 0.01 and on hand-made databases, operator chains, NULL foreign keys, the lossy-variant case, the SQL guard on ten harmful statements, both timeouts, the cache and replay mode, result matching and the profiler. The code is available at \url{https://github.com/Kashyap1507/viewshield}.
+
+\section{Experimental Evaluation}
+\label{sec:eval}
+Our evaluation answers four questions. \textbf{Q1:} Are the variants lossless, and does the view layer return the same answers as the original database? \textbf{Q2:} Does refactoring reduce the accuracy of the assistant, and do M1 or M2 recover it? \textbf{Q3:} How stable is the assistant's behaviour across refactorings? \textbf{Q4:} What does answering through views cost?
+
+\subsection{Setup}
+All experiments ran on one MacBook Air with Apple silicon and 16\,GB of RAM. The model was qwen2.5-coder:7b in Ollama with temperature~0 and seed~42. Unless stated otherwise, every generated query was executed on SQLite with a 30\,s timeout. The accuracy study consists of 420 graded answers (140 per mode) from 320 distinct prompts; the remaining 100 answers were M2 prompts identical to one already asked on another variant and were served from the cache. The model needed 24.7 minutes for the 320 prompts, a median of 4\,s per prompt.
+
+\subsection{Datasets and Variants}
+We use two databases of the BIRD dev set~\cite{li2023bird} and TPC-H at scale factor~1~\cite{tpch} (Table~\ref{tab:data}). From each BIRD database we sampled 20 questions with a fixed seed, 22 simple, 12 moderate and 6 challenging in total. Table~\ref{tab:variants} lists the BIRD variants. On california\_schools all refactorings target \tn{schools}, a 49-column table that 18 of the 20 questions read; junction and lookup\_merge were skipped because no table satisfies their preconditions. On superhero all five configured chains apply. They target the central \tn{superhero} table (vsplit, junction) or the \tn{hero\_power} and \tn{superpower} tables (rename, lookup\_merge). TPC-H receives the same five chains; they target \tn{orders} (vsplit, junction, lookup\_merge) and \tn{lineitem} (rename).
+
+\begin{table}[t]
+\caption{Databases: tables, largest table, questions and variants.}
+\label{tab:data}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Database & Tables & Largest table (rows) & Questions & Variants \\
+\midrule
+california\_schools & 3 & schools (17,686) & 20 & 2 \\
+superhero & 10 & hero\_power (5,825) & 20 & 5 \\
+TPC-H SF1 & 8 & lineitem (6,001,215) & -- & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Refactored variants of the BIRD databases.}
+\label{tab:variants}
+\centering
+\footnotesize
+\begin{tabular}{@{}l p{5.6cm}@{}}
+\toprule
+Variant & Change \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{california\_schools}} \\
+rename & schools $\rightarrow$ schl; 49 columns abbreviated (NCESDist $\rightarrow$ ncsd, District $\rightarrow$ dstr, \ldots) \\
+vsplit & schools $\rightarrow$ schools\_core (25 columns) + schools\_ext (25 columns) on CDSCode \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{superhero}} \\
+vsplit & superhero $\rightarrow$ superhero\_core (7) + superhero\_ext (6) on id \\
+rename & hero\_power $\rightarrow$ hr\_pwr(hr\_id, pwr\_id) \\
+junction & skin\_colour\_id of superhero $\rightarrow$ superhero\_colour \\
+lookup\_merge & superpower folded into hero\_power $\rightarrow$ hero\_power\_wide \\
+vsplit+junction & vsplit, then race\_id of superhero\_ext $\rightarrow$ superhero\_ext\_race \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prompting Modes Compared}
+All three modes share the variant, the question, the evidence, the model and the executor; they differ only in the schema text. (1)~\textbf{M0}: the stored tables of the variant, as a deployed assistant would read them from the catalog after the refactoring. (2)~\textbf{M1}: M0 plus the change note generated by the operators, a cheap alternative to views that a database administrator could publish. (3)~\textbf{M2}: the ViewShield views, i.e., the original schema. Because M2 is graded on the variant through its views, it also serves as the pre-refactoring baseline once Q1 has established that the views are exact.
+
+\subsection{Q1: Losslessness and Answer Equivalence}
+All 12 variants (seven BIRD and five TPC-H variants) satisfy (\ref{eq:check}) for every view. As an end-to-end check, we re-executed each of the 127 M2 queries that ran successfully on the original database and on the view layer of its variant: all 127 returned identical rows. For a read-only assistant, the view layer is therefore indistinguishable from the original database, and M2 accuracy is the accuracy the assistant had before the refactoring.
+
+\subsection{Q2: Accuracy Under Refactoring}
+Table~\ref{tab:acc} and Fig.~\ref{fig:acc} report execution accuracy. Pooled over all variants, the three modes are close: 52.9\% for M0, 55.7\% for M1 and 54.3\% for M2. The two databases, however, behave differently.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=acc, width=11.4cm, height=4.3cm, ybar=1pt, bar width=6.5pt,
+  ymin=0, ymax=85, ylabel={Execution accuracy (\%)}, ylabel style={font=\footnotesize},
+  symbolic x coords={CSr,CSv,SHv,SHr,SHj,SHl,SHvj},
+  xticklabels={{CS\\rename},{CS\\vsplit},{SH\\vsplit},{SH\\rename},{SH\\junction},{SH\\lookup\_\\merge},{SH\\vsplit+\\junction}},
+  xtick=data, x tick label style={font=\scriptsize, align=center},
+  tick label style={font=\scriptsize}, enlarge x limits=0.08,
+  ymajorgrids, grid style={gray!20}, axis x line*=bottom, axis y line*=left,
+  nodes near coords, nodes near coords style={font=\tiny, rotate=90, anchor=west},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none, /tikz/every even column/.append style={column sep=6pt}},
+  legend image code/.code={\draw[#1, draw=none] (0cm,-0.1cm) rectangle (0.2cm,0.12cm);}]
+\addplot[fill=cA, draw=none] coordinates {(CSr,25) (CSv,30) (SHv,65) (SHr,65) (SHj,65) (SHl,60) (SHvj,60)};
+\addplot[fill=cB, draw=none] coordinates {(CSr,30) (CSv,30) (SHv,70) (SHr,60) (SHj,65) (SHl,65) (SHvj,70)};
+\addplot[fill=cC, draw=none] coordinates {(CSr,40) (CSv,40) (SHv,60) (SHr,60) (SHj,60) (SHl,60) (SHvj,60)};
+\legend{M0: refactored tables, M1: tables + change note, M2: ViewShield views}
+\end{axis}
+\begin{axis}[
+  at={(acc.east)}, anchor=west, xshift=1.3cm, width=5.6cm, height=4.3cm, ybar=1pt, bar width=7pt,
+  ymin=0, ymax=1.12, ylabel={Agreement across variants}, ylabel style={font=\footnotesize},
+  symbolic x coords={CS,SH}, xtick=data, xticklabels={california\_schools, superhero},
+  tick label style={font=\scriptsize}, enlarge x limits=0.45,
+  ymajorgrids, grid style={gray!20}, axis x line*=bottom, axis y line*=left,
+  nodes near coords, nodes near coords style={font=\tiny, rotate=90, anchor=west, /pgf/number format/.cd, fixed, precision=2, zerofill}]
+\addplot[fill=cA, draw=none] coordinates {(CS,0.85) (SH,0.90)};
+\addplot[fill=cB, draw=none] coordinates {(CS,0.90) (SH,0.85)};
+\addplot[fill=cC, draw=none] coordinates {(CS,1.00) (SH,1.00)};
+\end{axis}
+\end{tikzpicture}
+\caption{Execution accuracy per variant and mode (left; CS: california\_schools, SH: superhero; 20 questions per variant) and the share of questions whose verdict is identical on all variants of a database (right). M2 shows the original schema through views and gives the same verdict on every variant.}
+\label{fig:acc}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Execution accuracy (\%) per variant and mode, and cross-variant agreement. 20 questions per variant.}
+\label{tab:acc}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Database & Variant & M0 & M1 & M2 \\
+\midrule
+california\_schools & rename & 25.0 & 30.0 & \textbf{40.0} \\
+ & vsplit & 30.0 & 30.0 & \textbf{40.0} \\
+\midrule
+superhero & vsplit & 65.0 & \textbf{70.0} & 60.0 \\
+ & rename & \textbf{65.0} & 60.0 & 60.0 \\
+ & junction & \textbf{65.0} & \textbf{65.0} & 60.0 \\
+ & lookup\_merge & 60.0 & \textbf{65.0} & 60.0 \\
+ & vsplit+junction & 60.0 & \textbf{70.0} & 60.0 \\
+\midrule
+\multicolumn{2}{@{}l}{Mean, california\_schools} & 27.5 & 30.0 & \textbf{40.0} \\
+\multicolumn{2}{@{}l}{Mean, superhero} & 63.0 & \textbf{66.0} & 60.0 \\
+\multicolumn{2}{@{}l}{All 140 answers per mode} & 52.9 & \textbf{55.7} & 54.3 \\
+\midrule
+\multicolumn{2}{@{}l}{Agreement, california\_schools} & 0.85 & 0.90 & \textbf{1.00} \\
+\multicolumn{2}{@{}l}{Agreement, superhero} & 0.90 & 0.85 & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{california\_schools.} On both variants the refactored tables lost accuracy: from 40\% under M2 to 25\% (rename) and 30\% (vsplit) under M0. Restricted to the 36 question--variant pairs whose gold query reads the refactored table, accuracy was 30.6\% (M0), 33.3\% (M1) and 44.4\% (M2); the two questions that do not read \tn{schools} were answered wrongly in every mode. The change note gained one question net on rename and none on vsplit.
+
+\textbf{superhero.} Here the refactored tables did not hurt: M0 reached 60--65\% and M2 60\% on every variant. All four pairs in which M0 beat M2 are one question (``Provide the full names of vampire heroes''), which the model answers on the original schema with an extra column that BIRD's strict EX rule counts as wrong; the M0 prompts happened to elicit the exact projection. M1 was the best mode on superhero, with 66\% on average.
+
+Table~\ref{tab:paired} lists the discordant pairs, i.e., the question--variant pairs in which exactly one of two modes is correct. On california\_schools, M2 was right where M0 was wrong six times and the reverse happened once; four different questions were lost. M1 never beat M2 on this database. On superhero the direction reverses, but the M0 wins stem from a single question. None of the differences is significant at this sample size under an exact McNemar test (smallest $p = 0.070$), and pairs from different variants of a database share questions and are not independent. The direction on california\_schools, however, is the same on both variants and is explained by the errors in Section~\ref{sec:errors}. Accuracy by difficulty shows no clearer pattern: M0, M1 and M2 reach 58.1\%, 63.5\% and 56.8\% on simple, 56.4\%, 53.8\% and 61.5\% on moderate, and 33.3\%, 37.0\% and 37.0\% on challenging questions.
+
+\begin{table}[t]
+\caption{Discordant question--variant pairs (only the first mode correct / only the second mode correct) and exact McNemar $p$-values.}
+\label{tab:paired}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{california\_schools} & \multicolumn{2}{c}{superhero} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Comparison & pairs & $p$ & pairs & $p$ \\
+\midrule
+M0 vs.\ M2 & 1 / 6 & 0.125 & 4 / 1 & 0.375 \\
+M1 vs.\ M2 & 0 / 4 & 0.125 & 7 / 1 & 0.070 \\
+M0 vs.\ M1 & 2 / 3 & 1.000 & 2 / 5 & 0.453 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Q3: Stability Across Refactorings}
+The \emph{agreement} in Table~\ref{tab:acc} and Fig.~\ref{fig:acc} is the share of questions whose verdict is the same on all variants of a database. Under M2 it is 1.00 on both databases by construction, and the run confirms it: no question received two different M2 queries. Under M0 and M1, between 10\% and 15\% of the questions changed their verdict depending only on which refactoring had been applied. The instability is not confined to questions that read a refactored table. On the 37 superhero question--variant pairs that read none, M0 and M2 still differ in accuracy (59.5\% vs.\ 56.8\%): any change to the schema text changes the prompt and, with it, the generated query. For a user, the same question can switch between a right and a wrong answer after a maintenance operation that is invisible at the data level. The view layer removes this coupling completely.
+
+\subsection{Error Analysis}
+\label{sec:errors}
+Table~\ref{tab:errors} classifies the 420 answers. Most wrong answers execute but return the wrong rows; this is the base error rate of the model and is shared by all modes. Schema errors (``no such column'') are where the modes differ: M0 and M1 produced 16 each and M2 11, and 12 of the 17 M0 execution errors occurred on california\_schools.
+
+\begin{table}[t]
+\caption{Outcome of the 140 answers per mode.}
+\label{tab:errors}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Outcome & M0 & M1 & M2 \\
+\midrule
+Correct & 74 & 78 & 76 \\
+Executes, wrong result & 48 & 43 & 51 \\
+Error: no such column & 16 & 16 & 11 \\
+Error: other (aggregate misuse, ambiguous column) & 1 & 2 & 0 \\
+Rejected by the guard (unparsable SQL) & 1 & 1 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The california\_schools errors show three mechanisms. (i)~\emph{Guessing abbreviations.} Asked for the ``National Center for Educational Statistics school district identification number'' on the rename variant, the model selected \tn{dstr} (District) instead of \tn{ncsd} (NCESDist): the vocabulary of the question no longer matches any column name. Several M0 errors on rename reference abbreviations that do not exist, such as \tn{edl\_nm} or \tn{lnlt}. (ii)~\emph{Choosing the wrong fragment.} On vsplit the model looked for NCESDist in \tn{schools\_ext}, which only holds the other half of the columns. (iii)~\emph{Losing a column from view.} For ``schools that served a grade span of Kindergarten to 9th grade'', M2 used \tn{schools.GSserved = 'K-9'}, whereas under M0 and M1 the model fell back to the \tn{Low Grade} and \tn{High Grade} columns of \tn{frpm}, which encode a different notion; on vsplit, GSserved had moved to \tn{schools\_ext}. In all three cases the question and BIRD's evidence are written against the original schema, and the views keep them aligned. The guard rejections are unquoted column names that contain spaces (\tn{T2.County Code}); they occur in all three modes.
+
+\subsection{Q4: Cost of the View Layer}
+Table~\ref{tab:cost} and Fig.~\ref{fig:cost} summarize 288 timings: for each TPC-H variant, the queries that read a replaced table, on base tables and through views, on both engines. Base times range from 192\,ms to 6.4\,s on SQLite and from 5.4 to 34.9\,ms on DuckDB.
+
+\begin{table}[t]
+\caption{View overhead on TPC-H SF1: median (maximum) of view time / base time over the queries that read a replaced table.}
+\label{tab:cost}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant & Queries & SQLite & DuckDB & +Joins \\
+\midrule
+rename & 17 & 1.00 (1.42) & 0.99 (1.02) & 0 \\
+vsplit & 12 & 1.02 (1.31) & 1.15 (1.73) & 1 \\
+junction & 12 & 1.03 (1.17) & 1.18 (1.76) & 1 \\
+vsplit+junction & 12 & 1.04 (1.13) & 1.34 (1.85) & 2 \\
+lookup\_merge & 19 & 1.36 (7.68) & \textbf{3.74 (11.67)} & 0/2 \\
+\bottomrule
+\multicolumn{5}{@{}p{8.2cm}@{}}{\scriptsize +Joins: median number of additional joins in the view plan (lookup\_merge: DuckDB/SQLite). SQLite exceeded the 30\,s timeout on Q17 and Q20 for rename and lookup\_merge and on Q22 for the other variants, in most cases on the base tables as well; these pairs are excluded.}
+\end{tabular}
+\end{table}
+
+\textbf{Renaming is free.} A rename view is a projection with aliases, which both optimizers remove; the median ratio is 1.00 on SQLite and 0.99 on DuckDB.
+
+\textbf{Splits and junction tables cost one join each.} On DuckDB, every split or moved foreign key adds a key join to the plan, and the median overhead grows with the number of added joins: 1.15$\times$ (vsplit), 1.18$\times$ (junction) and 1.34$\times$ (vsplit+junction), never above 1.85$\times$. On SQLite the same views stay within 4\% in the median, because SQLite's row-at-a-time execution is dominated by the work on lineitem; some queries even run faster through the views (down to 0.44$\times$) when they only need the narrow core fragment.
+
+\textbf{Lookup merges are expensive.} After \tn{orders} has been folded into \tn{lineitem}, the view that rebuilds \tn{orders} must deduplicate the six-million-row wide table and add the unreferenced orders. Queries that read \tn{orders} pay this on every execution: the median ratio is 3.74$\times$ on DuckDB, with a maximum of 11.67$\times$, and 1.36$\times$ on SQLite, with a maximum of 7.68$\times$. The overhead is bimodal (Fig.~\ref{fig:cost}): queries that read only \tn{lineitem} stay at 1$\times$. SQLite's timeouts on Q17, Q20 and Q22 occur on the base tables too; they reflect its handling of correlated subqueries~\cite{neumann2015}, not the views.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.8cm, height=4.5cm, ymode=log, log basis y=2,
+  ymin=0.35, ymax=16, ytick={0.5,1,2,4,8}, yticklabels={0.5$\times$,1$\times$,2$\times$,4$\times$,8$\times$},
+  xmin=0.4, xmax=5.6, xtick={1,2,3,4,5},
+  xticklabels={rename, vsplit, junction, {vsplit+\\junction}, {lookup\_\\merge}},
+  x tick label style={font=\scriptsize, align=center}, tick label style={font=\scriptsize},
+  ylabel={view time / base time}, ylabel style={font=\footnotesize},
+  ymajorgrids, grid style={gray!20}, axis x line*=bottom, axis y line*=left,
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1}]
+\addplot[only marks, mark=*, mark size=1.3pt, color=cA, fill opacity=0.75, draw opacity=0.9] table[x=x, y=y] {sqlite.dat};
+\addplot[only marks, mark=square*, mark size=1.3pt, color=cB, fill opacity=0.75, draw opacity=0.9] table[x=x, y=y] {duckdb.dat};
+\addplot[no marks, thick, black, dashed, domain=0.4:5.6] {1};
+\legend{SQLite, DuckDB}
+\end{axis}
+\end{tikzpicture}
+\caption{Run time through views relative to base tables for every TPC-H query that reads a replaced table, on SQLite (circles, left of each tick) and DuckDB (squares, right of each tick), at scale factor 1 (log scale).}
+\label{fig:cost}
+\end{figure}
+
+\subsection{Discussion}
+Three lessons emerge. First, the value of a view layer for an LLM client is \emph{stability} more than accuracy. A refactoring did not always lower accuracy, but it always made the outcome of some questions depend on a change that the user cannot see; M2 removed that dependence completely and returned exactly the original answers. Second, accuracy loss concentrates where a refactoring hides information that the question relies on: abbreviations break the link between the words of the question and the column names, and vertical splits scatter related columns over tables whose names carry no meaning. Small, well-named schemas such as superhero survive refactoring, whereas a wide, domain-specific table such as \tn{schools} does not. A change note is a weak substitute for a view, because the model must still apply the mapping itself. Third, the cost of the view layer is predictable from the shape of each view. Projections are free and key joins cost a few tens of percent on a vectorized engine, but a view that reconstructs a table by deduplication should be materialized or avoided for frequently queried tables, a decision that a refactoring tool can make before it applies an operator.
+
+\section{Related Work}
+\textbf{Text-to-SQL with LLMs.} Rajkumar et al.~\cite{rajkumar2022} showed that LLMs can translate questions into SQL from a schema in the prompt. DIN-SQL~\cite{pourreza2023din} decomposes the task and adds self-correction, DAIL-SQL~\cite{gao2024dail} studies prompt representations and example selection, RESDSQL~\cite{li2023resdsql} separates schema linking from skeleton parsing, and CHESS~\cite{talaei2024chess} adds schema filtering and candidate selection; surveys summarize the field~\cite{katsogiannis2023survey}. Spider~\cite{yu2018spider} and BIRD~\cite{li2023bird} are the standard benchmarks; BIRD contributes large databases, evidence strings and the EX metric we use. All these systems take the given schema as fixed. ViewShield controls which schema they are shown and could be placed in front of any of them.
+
+\textbf{Robustness to schema changes.} Dr.Spider~\cite{chang2023drspider} perturbs questions, SQL and databases, including schema synonyms and abbreviations, and reports large accuracy drops for models that predate current LLMs. Our results on california\_schools show the same sensitivity for a current code LLM under realistic refactorings, and show that it extends from changes of names to changes of table structure.
+
+\textbf{Schema evolution.} PRISM~\cite{curino2008prism} and PRISM++~\cite{curino2013prismpp} describe schema changes as schema modification operators and rewrite queries and integrity constraints across versions. InVerDa~\cite{herrmann2017inverda} lets several schema versions co-exist with bidirectional mappings. Ambler and Sadalage~\cite{ambler2006} catalogue database refactorings, many with transition views. ViewShield borrows the operator idea and the transition view, but targets a new kind of client, an LLM that never sees the query rewriting, and measures its effect on that client.
+
+\textbf{Views and query rewriting.} Query modification~\cite{stonebraker1975} and rule-based rewriting such as view merging in Starburst~\cite{pirahesh1992} make views cheap when the optimizer can merge them, and answering queries using views~\cite{halevy2001} studies the inverse problem. View updatability~\cite{bancilhon1981} limits writable views, which ViewShield avoids by being read-only. The unnesting of correlated subqueries~\cite{neumann2015} explains the SQLite timeouts in our cost study.
+
+\section{Limitations and Future Work}
+The study is small. Forty questions on two databases, one model and greedy decoding cannot establish significance; the largest effect, 10--15 points on california\_schools, rests on four questions. Our requirements foresaw six BIRD databases, two models and a second TPC-H scale factor; the implementation supports them as configuration changes, and running them is the most direct next step. Two operators did not apply to california\_schools and subtype\_merge applied to neither BIRD database, so their effect on accuracy is untested. The cost study covers TPC-H only.
+
+On the method side, BIRD's strict EX rule penalizes harmless extra columns, which caused every M0 win on superhero; a relaxed comparison would separate schema effects from projection noise. The change note is generated from the operator description; richer notes, or an explicit mapping table, might help more. Updates through views are out of scope, and an assistant that writes data would need updatable views or \tn{INSTEAD OF} triggers. Finally, ViewShield could decide per table whether to materialize a view, using the profiler's measurements, so that expensive views such as lookup merges remain fast.
+
+\section{Conclusion}
+We presented ViewShield, which refactors a database losslessly, generates and composes a view layer that reproduces the original schema, verifies it on the data, and measures how an LLM Text-to-SQL assistant behaves with and without it. On 40 BIRD questions over seven variants, the view layer made the assistant's queries and verdicts independent of the refactoring and returned exactly the original answers, while without it 10--15\% of verdicts depended on the refactoring and accuracy on a wide refactored table fell by 10--15 points. A natural-language change note was not a reliable substitute. On TPC-H, the view layer costs nothing for renames and a few tens of percent for splits and junction tables, but several times the run time for lookup merges. Logical data independence, a 50-year-old idea, therefore still pays off for LLM clients, provided that the views are cheap enough to be used on every query.
+
+\section*{Team Contributions and Project Organization}
+Karthick Hariharan led the data and refactoring layer: TPC-H generation and BIRD loading, the five operators, view generation and composition, and the losslessness checker. Riyaz Mohammad led the question-answering layer: the prompt modes, the Ollama client with its cache and replay mode, the SQL guard and executor, and the evaluator. Kashyap Rajivbhai Patel led the repository, the results schema and command-line interface, the cost profiler, the report and the Streamlit dashboard, ran the final experiments, and coordinated the documentation. All three members worked on the experiments and on every report. The work was divided into 15 build tasks and 6 completion tasks and tracked in a Hive project. Each member owned one source folder and committed only within it, and the interface between the folders was fixed in the README before implementation, so the three parts could be developed and tested in parallel.
+
+\makeatletter\def\IEEEbibitemsep{0pt plus .5pt}\makeatother
+\begin{thebibliography}{99}
+\bibitem{codd1970} E. F. Codd, ``A relational model of data for large shared data banks,'' \emph{Commun. ACM}, vol. 13, no. 6, pp. 377--387, 1970.
+\bibitem{ansisparc1975} ``Interim report: ANSI/X3/SPARC study group on data base management systems,'' \emph{FDT Bull. ACM SIGMOD}, vol. 7, no. 2, 1975.
+\bibitem{stonebraker1975} M. Stonebraker, ``Implementation of integrity constraints and views by query modification,'' in \emph{Proc. ACM SIGMOD Int. Conf. Management of Data}, 1975, pp. 65--78.
+\bibitem{rajkumar2022} N. Rajkumar, R. Li, and D. Bahdanau, ``Evaluating the text-to-SQL capabilities of large language models,'' arXiv:2204.00498, 2022.
+\bibitem{li2023bird} J. Li et al., ``Can LLM already serve as a database interface? A BIg bench for large-scale database grounded text-to-SQLs,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track}, 2023.
+\bibitem{pourreza2023din} M. Pourreza and D. Rafiei, ``DIN-SQL: Decomposed in-context learning of text-to-SQL with self-correction,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\bibitem{gao2024dail} D. Gao et al., ``Text-to-SQL empowered by large language models: A benchmark evaluation,'' \emph{Proc. VLDB Endow.}, vol. 17, no. 5, pp. 1132--1145, 2024.
+\bibitem{yu2018spider} T. Yu et al., ``Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL task,'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2018, pp. 3911--3921.
+\bibitem{ambler2006} S. W. Ambler and P. J. Sadalage, \emph{Refactoring Databases: Evolutionary Database Design}. Boston, MA, USA: Addison-Wesley, 2006.
+\bibitem{chang2023drspider} S. Chang et al., ``Dr.Spider: A diagnostic evaluation benchmark towards text-to-SQL robustness,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2023.
+\bibitem{pirahesh1992} H. Pirahesh, J. M. Hellerstein, and W. Hasan, ``Extensible/rule based query rewrite optimization in Starburst,'' in \emph{Proc. ACM SIGMOD Int. Conf. Management of Data}, 1992, pp. 39--48.
+\bibitem{bancilhon1981} F. Bancilhon and N. Spyratos, ``Update semantics of relational views,'' \emph{ACM Trans. Database Syst.}, vol. 6, no. 4, pp. 557--575, 1981.
+\bibitem{li2023resdsql} H. Li, J. Zhang, C. Li, and H. Chen, ``RESDSQL: Decoupling schema linking and skeleton parsing for text-to-SQL,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, 2023.
+\bibitem{talaei2024chess} S. Talaei, M. Pourreza, Y.-C. Chang, A. Mirhoseini, and A. Saberi, ``CHESS: Contextual harnessing for efficient SQL synthesis,'' arXiv:2405.16755, 2024.
+\bibitem{tpch} Transaction Processing Performance Council, ``TPC Benchmark H (Decision Support) Standard Specification.'' [Online]. Available: \url{https://www.tpc.org/tpch}
+\bibitem{sqlglot} T. Mao, ``sqlglot: Python SQL parser and transpiler.'' [Online]. Available: \url{https://github.com/tobymao/sqlglot}
+\bibitem{raasveldt2019duckdb} M. Raasveldt and H. M\"uhleisen, ``DuckDB: An embeddable analytical database,'' in \emph{Proc. ACM SIGMOD Int. Conf. Management of Data}, 2019, pp. 1981--1984.
+\bibitem{hui2024qwen25coder} B. Hui et al., ``Qwen2.5-Coder technical report,'' arXiv:2409.12186, 2024.
+\bibitem{ollama} Ollama, ``Ollama: Run large language models locally.'' [Online]. Available: \url{https://ollama.com}
+\bibitem{neumann2015} T. Neumann and A. Kemper, ``Unnesting arbitrary queries,'' in \emph{Proc. Datenbanksysteme f\"ur Business, Technologie und Web (BTW)}, 2015, pp. 383--402.
+\bibitem{katsogiannis2023survey} G. Katsogiannis-Meimarakis and G. Koutrika, ``A survey on deep learning approaches for text-to-SQL,'' \emph{VLDB J.}, vol. 32, no. 4, pp. 905--936, 2023.
+\bibitem{curino2008prism} C. Curino, H. J. Moon, and C. Zaniolo, ``Graceful database schema evolution: The PRISM workbench,'' \emph{Proc. VLDB Endow.}, vol. 1, no. 1, pp. 761--772, 2008.
+\bibitem{curino2013prismpp} C. Curino, H. J. Moon, A. Deutsch, and C. Zaniolo, ``Automating the database schema evolution process,'' \emph{VLDB J.}, vol. 22, no. 1, pp. 73--98, 2013.
+\bibitem{herrmann2017inverda} K. Herrmann, H. Voigt, A. Behrend, J. Rausch, and W. Lehner, ``Living in parallel realities: Co-existing schema versions with a bidirectional database evolution language,'' in \emph{Proc. ACM SIGMOD Int. Conf. Management of Data}, 2017, pp. 1101--1116.
+\bibitem{halevy2001} A. Y. Halevy, ``Answering queries using views: A survey,'' \emph{VLDB J.}, vol. 10, no. 4, pp. 270--294, 2001.
+\end{thebibliography}
+
+\end{document}
